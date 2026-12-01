@@ -1,0 +1,1098 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evolution-api/connection-status/:instanceName",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "3e7df6cc-a697-48b6-a846-f36711310379",
+      "name": "Webhook Multi-Instance",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -1340,
+        -260
+      ],
+      "webhookId": "evolution-api-multi",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8ztaUco9UJQkzsAV",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "console.log('Webhook recebido:', $json);\nreturn items;"
+      },
+      "id": "337012db-37be-44c1-8449-f12b091dea4e",
+      "name": "Log Webhook Payload",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Validação flexível do payload do webhook Evolution API\nconsole.log('🔍 Validando payload:', JSON.stringify($json, null, 2));\n\n// Verificações básicas obrigatórias\nif (!$json.event) {\n  throw new Error(\"❌ Payload inválido: campo 'event' ausente.\");\n}\n\nif (!$json.data) {\n  throw new Error(\"❌ Payload inválido: campo 'data' ausente.\");\n}\n\n// Parse seguro dos dados\nlet parsed;\ntry {\n  parsed = typeof $json.data === 'string' ? JSON.parse($json.data) : $json.data;\n} catch (e) {\n  console.log('⚠️ Erro ao fazer parse de data, usando como string:', e.message);\n  parsed = $json.data;\n}\n\n// Validação flexível - apenas avisa se state não existe, mas não falha\nconst eventosQuePrecisamDeState = ['connection.update', 'connection.open'];\nif (eventosQuePrecisamDeState.includes($json.event) && !parsed.state) {\n  console.log(`⚠️ Aviso: Campo 'state' não encontrado para evento '${$json.event}', mas continuando processamento...`);\n}\n\nconsole.log('✅ Payload validado com sucesso');\nreturn items;"
+      },
+      "id": "c2f748ae-ef08-44a6-a28e-74268c043a71",
+      "name": "Validar Payload do Webhook",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -940,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "instanceName",
+              "value": "={{ $node['Webhook Multi-Instance'].json.instanceName || $node['Webhook Multi-Instance'].context.instanceName || $json.instanceName || 'unknown' }}"
+            },
+            {
+              "name": "event",
+              "value": "={{ $json.event }}"
+            },
+            {
+              "name": "data",
+              "value": "={{ JSON.stringify($json.data) }}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4e994f5-0f9b-4f7e-bdb6-648a5b64497e",
+      "name": "Extract Instance Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "whatsapp_connection",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "61a87167-5da9-44e2-b4f6-50ace0410e8a",
+      "name": "Get Professional Data",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -260
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "value1": "={{ $json.event }}",
+              "operation": "contains",
+              "value2": "qrcode"
+            },
+            {
+              "value1": "={{ $json.event }}",
+              "operation": "contains",
+              "value2": "CONNECTION_UPDATE"
+            },
+            {
+              "value1": "={{ $json.event }}",
+              "operation": "equal",
+              "value2": "delete_instance"
+            },
+            {
+              "value1": "={{ $json.event }}",
+              "operation": "contains",
+              "value2": "status.instance"
+            },
+            {
+              "value1": "={{ $json.event }}",
+              "operation": "contains",
+              "value2": "messages.upsert"
+            }
+          ]
+        }
+      },
+      "id": "e3f1e376-ee20-448f-bd53-9888c537ec3e",
+      "name": "Switch Event Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Tratamento melhorado para eventos desconhecidos\nconsole.log('🔍 Evento desconhecido recebido:', $json.event);\nconsole.log('📄 Payload completo:', JSON.stringify($json, null, 2));\n\n// Lista de eventos conhecidos para referência\nconst eventosConhecidos = [\n  'qrcode.updated',\n  'connection.update', \n  'CONNECTION_UPDATE',\n  'delete_instance',\n  'status.instance',\n  'messages.upsert',\n  'application.startup'\n];\n\nconsole.log('📋 Eventos conhecidos:', eventosConhecidos);\nconsole.log('❓ Evento recebido não está na lista de eventos conhecidos');\n\n// Retorna resposta informativa\nreturn [{ \n  json: { \n    success: false, \n    message: `Evento desconhecido: ${$json.event}`,\n    event: $json.event,\n    timestamp: new Date().toISOString(),\n    suggestion: 'Verifique se este é um novo tipo de evento da Evolution API que precisa ser adicionado ao workflow'\n  } \n}];"
+      },
+      "id": "ebca7bab-6b18-4038-bbd0-639944025452",
+      "name": "Handle Unknown Event",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Get Professional Data').item.json.evolution_api_url || 'https://evolution-api.ab7digital.com.br' }}/instance/connectionState/{{ $json.instanceName }}",
+        "authentication": "headerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Get Professional Data').item.json.evolution_api_key }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "validate-instance-exists-id",
+      "name": "Validate Instance Exists",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -280,
+        -480
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-instance-response-id",
+      "name": "Check Instance Response",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -180,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Get Professional Data').item.json.evolution_api_url || 'https://evolution-api.ab7digital.com.br' }}/instance/qrcode/{{ $json.instanceName }}",
+        "authentication": "headerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Get Professional Data').item.json.evolution_api_key }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "get-qr-code-id",
+      "name": "Get QR Code from Evolution API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        20,
+        -480
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.qrcode || $json.base64 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-qr-code-response-id",
+      "name": "Check QR Code Response",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        120,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.imgbb.com/1/upload",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "imgbbApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $credentials.imgbbApi.apiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "image",
+              "value": "={{ $json.qrcode ? $json.qrcode.replace(/^data:image/png;base64,/, '') : $json.base64 }}"
+            },
+            {
+              "name": "name",
+              "value": "qr-{{ $('Extract Instance Data').item.json.instanceName }}-{{ new Date().getTime() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b8c9d0e1-f2a3-4567-8901-234567890abc",
+      "name": "Upload QR to ImgBB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        220,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "equals",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        },
+        "updateFields": {
+          "status": "error",
+          "qr_code": null,
+          "updated_at": "={{ new Date().toISOString() }}",
+          "error_message": "Instância não encontrada na Evolution API - limpeza automática"
+        }
+      },
+      "id": "clean-orphan-instance-id",
+      "name": "Clean Orphan Instance",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -280
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "equals",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        },
+        "updateFields": {
+          "qr_code": "={{ $('Upload QR to ImgBB').item.json.data.image }}",
+          "status": "qr_ready",
+          "updated_at": "={{ new Date().toISOString() }}"
+        }
+      },
+      "id": "00161ff8-79a0-493e-a7d2-a1bd09d3208a",
+      "name": "Update QR in Supabase",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        120,
+        -480
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@agendalivre.com",
+        "toEmail": "={{ $('Get Professional Data').item.json.email }}",
+        "subject": "QR Code WhatsApp - Agenda Livre",
+        "emailFormat": "html",
+        "message": "<h2>Seu QR Code WhatsApp está pronto!</h2><p>Olá {{ $('Get Professional Data').item.json.name }},</p><p>Seu QR Code para conectar o WhatsApp foi gerado com sucesso.</p><p><strong>Instruções:</strong></p><ol><li>Abra o WhatsApp no seu celular</li><li>Vá em Configurações > Aparelhos conectados</li><li>Toque em 'Conectar um aparelho'</li><li>Escaneie o QR Code abaixo</li></ol><p><img src='{{ $('Upload QR to ImgBB').item.json.data.url }}' alt='QR Code WhatsApp' style='max-width: 300px; border: 1px solid #ddd; padding: 10px;'></p><p>Ou acesse sua página de automação: <a href='https://agendalivre.com/dashboard/whatsapp'>https://agendalivre.com/dashboard/whatsapp</a></p><p>Atenciosamente,<br>Equipe Agenda Livre</p>",
+        "options": {
+          "attachments": "qrCodeAttachment",
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "qr_code"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "Send QR Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -480
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "smtp-credentials-id",
+          "name": "SMTP Credentials"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.event }}",
+              "value2": "CONNECTION_UPDATE"
+            }
+          ]
+        }
+      },
+      "id": "292dbefc-8d56-4f84-9b84-2572a1e856cf",
+      "name": "Check Connection Event",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ (() => { try { const d = typeof $json.data === 'string' ? JSON.parse($json.data) : $json.data; return d && d.state ? d.state : ''; } catch(e) { return ''; } })() }}",
+              "value2": "open"
+            }
+          ]
+        }
+      },
+      "id": "911304dd-7411-4d1c-8b98-b2a99f07a4c8",
+      "name": "Check Connection State",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "equals",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "082e4fa7-358d-4086-9aaa-b9d1ca32aeea",
+      "name": "Update Connection Success",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -320
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@agendalivre.app",
+        "toEmail": "={{ $node['Get Professional Data'].json[0].professional_email || $env.ADMIN_EMAIL }}",
+        "subject": "WhatsApp Conectado com Sucesso - {{ $node['Get Professional Data'].json[0].professional_name }}",
+        "text": "Parabéns {{ $node['Get Professional Data'].json[0].professional_name }}!\n\nSeu WhatsApp foi conectado com sucesso à plataforma Agenda Livre.\n\nNúmero conectado: {{ JSON.parse($json.data).instance.owner }}\nInstância: {{ $json.instanceName }}\nData/Hora: {{ $json.timestamp }}\n\nAgora você pode receber lembretes automáticos e gerenciar suas consultas via WhatsApp.\n\nEquipe Agenda Livre",
+        "options": {}
+      },
+      "id": "548dd0a6-b66e-452f-a207-fdd2f4c8f2f2",
+      "name": "Send Success Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        600,
+        -480
+      ],
+      "webhookId": "e240f4b7-9533-405e-9151-e04ba519ad07",
+      "credentials": {
+        "smtp": {
+          "id": "IWiXP0Z5tXbcMONn",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@agendalivre.app",
+        "toEmail": "{{ $env.ADMIN_EMAIL }}",
+        "subject": "WhatsApp Desconectado - {{ $node['Get Professional Data'].json[0].professional_name }}",
+        "text": "Atenção!\n\nO WhatsApp do profissional {{ $node['Get Professional Data'].json[0].professional_name }} foi desconectado.\n\nInstância: {{ $json.instanceName }}\nData/Hora: {{ $json.timestamp }}\n\nVerifique se é necessário tomar alguma ação.\n\nSistema Agenda Livre",
+        "options": {}
+      },
+      "id": "a19eb96b-ab0a-4fcf-ba5d-0c9e47fa553e",
+      "name": "Send Disconnect Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        580,
+        -80
+      ],
+      "webhookId": "32a05717-f1d6-4648-86e2-f338b3ea74d8",
+      "credentials": {
+        "smtp": {
+          "id": "IWiXP0Z5tXbcMONn",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "eq",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "16c01b60-5122-4565-943c-9e2e1e0e5af0",
+      "name": "Update Connection Failed",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -80
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "automation_logs",
+        "columns": {
+          "event_type": "={{ $json.event || 'unknown' }}",
+          "instance_name": "={{ $json.instanceName || 'unknown' }}",
+          "professional_id": "={{ $node['Get Professional Data'].json[0]?.professional_id || null }}",
+          "professional_name": "={{ $node['Get Professional Data'].json[0]?.professional_name || 'unknown' }}",
+          "event_data": "={{ JSON.stringify($json.data || {}) }}",
+          "status": "={{ $json.success !== false ? 'success' : 'error' }}",
+          "message": "={{ $json.message || 'Event processed' }}",
+          "timestamp": "={{ $json.timestamp || new Date().toISOString() }}",
+          "workflow_execution_id": "={{ $workflow.id }}",
+          "node_name": "={{ $node.name }}"
+        }
+      },
+      "id": "3f1d3e89-2096-43c2-8c45-10069b926c16",
+      "name": "Log Automation Event",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -260
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "equals",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "a71e4213-cba7-4d99-b725-5202f38f380d",
+      "name": "Delete Instance from Supabase",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        200
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "success": true,
+          "message": "Event processed successfully",
+          "instanceName": "={{ $json.instanceName }}",
+          "event": "={{ $json.event }}",
+          "timestamp": "={{ $json.timestamp }}"
+        },
+        "options": {}
+      },
+      "id": "6e47a3d7-7733-4a6b-ad5d-af785fdfe715",
+      "name": "Final Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $json.instanceName }}",
+        "remoteJid": "={{ $node['Get Professional Data'].json[0].whatsapp }}",
+        "messageText": "Olá, sua conexão WhatsApp está ativa!",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -320
+      ],
+      "id": "6961f991-87e1-41c8-91b3-2168ba8721f3",
+      "name": "Evolution API",
+      "credentials": {
+        "evolutionApi": {
+          "id": "t8lSL4QMvPcgnywA",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete-instance",
+        "instanceName": "={{ $json.instanceName }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        160,
+        200
+      ],
+      "id": "131681aa-1ba7-4b58-96e8-fce6b5ba1713",
+      "name": "Evolution API1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "t8lSL4QMvPcgnywA",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "url": "={{ $('Get Professional Data').item.json.evolution_api_url || 'https://evo.ab7digital.com.br' }}/webhook/register/{{$json.instanceName}}",
+        "authentication": "headerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Get Professional Data').item.json.evolution_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "jsonBody": "{{ JSON.stringify({\n  enabled: true,\n  url: \"https://agendalivre.com/api/evolution-api/connection-status/\" + $json.instanceName,\n  webhookByEvents: false,\n  webhookBase64: false,\n  events: [\n    \"QRCODE_UPDATED\",\n    \"CONNECTION_UPDATE\",\n    \"MESSAGES_UPSERT\",\n    \"MESSAGES_UPDATE\",\n    \"MESSAGES_DELETE\",\n    \"SEND_MESSAGE\",\n    \"CONTACTS_UPSERT\",\n    \"CONTACTS_UPDATE\",\n    \"CHATS_UPSERT\",\n    \"CHATS_UPDATE\",\n    \"CHATS_DELETE\",\n    \"PRESENCE_UPDATE\"\n  ]\n}) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "register-webhook-node",
+      "name": "Register Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        400,
+        -600
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8ztaUco9UJQkzsAV",
+          "name": "Header Auth account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Multi-Instance": {
+      "main": [
+        [
+          {
+            "node": "Log Webhook Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Webhook Payload": {
+      "main": [
+        [
+          {
+            "node": "Validar Payload do Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Payload do Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Instance Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Instance Data": {
+      "main": [
+        [
+          {
+            "node": "Get Professional Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Professional Data": {
+      "main": [
+        [
+          {
+            "node": "Switch Event Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Event Type": {
+      "main": [
+        [
+          {
+            "node": "Validate Instance Exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Connection Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete Instance from Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Unknown Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Instance Exists": {
+      "main": [
+        [
+          {
+            "node": "Check Instance Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Instance Response": {
+      "main": [
+        [
+          {
+            "node": "Get QR Code from Evolution API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clean Orphan Instance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get QR Code from Evolution API": {
+      "main": [
+        [
+          {
+            "node": "Check QR Code Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check QR Code Response": {
+      "main": [
+        [
+          {
+            "node": "Upload QR to ImgBB",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clean Orphan Instance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload QR to ImgBB": {
+      "main": [
+        [
+          {
+            "node": "Update QR in Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update QR in Supabase": {
+      "main": [
+        [
+          {
+            "node": "Send QR Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Register Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Orphan Instance": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send QR Email": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Connection Event": {
+      "main": [
+        [
+          {
+            "node": "Check Connection State",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Connection State": {
+      "main": [
+        [
+          {
+            "node": "Update Connection Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Connection Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Connection Failed": {
+      "main": [
+        [
+          {
+            "node": "Send Disconnect Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Success Email": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Disconnect Email": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Automation Event": {
+      "main": [
+        [
+          {
+            "node": "Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Instance from Supabase": {
+      "main": [
+        [
+          {
+            "node": "Evolution API1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Connection Success": {
+      "main": [
+        [
+          {
+            "node": "Evolution API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API1": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send QR Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "36c8646b-92ac-48d7-a453-b5badfe4e1bd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "02ff32cb92997e0e7607ba0b15364c022d5284926caf2e4fc8dd8dab404ee3ca"
+  },
+  "id": "LvpUBKicuusGs9Cc",
+  "tags": [
+    {
+      "createdAt": "2025-06-13T15:39:17.140Z",
+      "updatedAt": "2025-06-13T15:39:17.140Z",
+      "id": "MMOkZbQDkGGOoKB5",
+      "name": "WhatsApp Multi-Client"
+    }
+  ]
+}

@@ -1,0 +1,387 @@
+{
+  "name": "WhatsApp Response Processing Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp/message-received",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "webhook-message-received",
+      "name": "Webhook Mensagem Recebida",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "webhookId": "whatsapp-message-received",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MZejFtOVZXlCvjoF",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log da mensagem recebida\nconsole.log('📱 Mensagem WhatsApp recebida:', JSON.stringify($json, null, 2));\n\n// Verificar se é uma mensagem válida\nif (!$json.data || !$json.data.messages || !$json.data.messages[0]) {\n  console.log('❌ Estrutura de mensagem inválida');\n  return [];\n}\n\nconst message = $json.data.messages[0];\nconst messageText = message.message?.conversation || message.message?.extendedTextMessage?.text || '';\nconst fromNumber = message.key?.remoteJid?.replace('@s.whatsapp.net', '') || '';\n\n// Verificar se não é uma mensagem enviada pelo próprio sistema\nif (message.key?.fromMe) {\n  console.log('⏭️ Ignorando mensagem enviada pelo sistema');\n  return [];\n}\n\n// Normalizar número de telefone\nconst normalizedPhone = fromNumber.replace(/\\D/g, '');\n\n// Analisar o conteúdo da mensagem\nconst messageContent = messageText.toLowerCase().trim();\nlet responseAction = 'unclear';\n\n// Identificar tipo de resposta\nif (messageContent.includes('sim') || messageContent.includes('confirmo') || messageContent.includes('ok') || messageContent.includes('confirmar')) {\n  responseAction = 'confirm';\n} else if (messageContent.includes('não') || messageContent.includes('nao') || messageContent.includes('cancelar') || messageContent.includes('cancel')) {\n  responseAction = 'cancel';\n} else if (messageContent.includes('reagendar') || messageContent.includes('remarcar') || messageContent.includes('mudar')) {\n  responseAction = 'reschedule';\n}\n\nconsole.log('📝 Resposta analisada:', { phone: normalizedPhone, action: responseAction, message: messageContent });\n\nreturn [{\n  json: {\n    phone_number: normalizedPhone,\n    message_content: messageText,\n    response_action: responseAction,\n    message_id: message.key?.id,\n    timestamp: new Date().toISOString(),\n    raw_message: message\n  }\n}];"
+      },
+      "id": "process-message",
+      "name": "Processar Mensagem",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "client_phone",
+              "keyValue": "={{ $json.phone_number }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "pending_confirmation"
+            }
+          ]
+        },
+        "options": {
+          "orderBy": {
+            "fields": [
+              {
+                "column": "created_at",
+                "direction": "desc"
+              }
+            ]
+          },
+          "limit": 1
+        }
+      },
+      "id": "find-appointment",
+      "name": "Buscar Agendamento",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [440, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "PyDYgooYSuk42eDc",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Buscar Agendamento').all().length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combineOperation": "all"
+        },
+        "options": {}
+      },
+      "id": "check-appointment-exists",
+      "name": "Verificar se Agendamento Existe",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Processar ação baseada na resposta do cliente\nconst appointment = $('Buscar Agendamento').item.json;\nconst response = $('Processar Mensagem').item.json;\n\nlet newStatus = appointment.status;\nlet responseMessage = '';\n\nswitch (response.response_action) {\n  case 'confirm':\n    newStatus = 'confirmed';\n    responseMessage = `✅ *Agendamento Confirmado!*\\n\\nObrigado por confirmar seu agendamento:\\n📅 ${appointment.date}\\n⏰ ${appointment.time}\\n💼 ${appointment.service_name}\\n\\nAguardamos você! 😊`;\n    break;\n    \n  case 'cancel':\n    newStatus = 'cancelled';\n    responseMessage = `❌ *Agendamento Cancelado*\\n\\nSeu agendamento foi cancelado com sucesso.\\n📅 ${appointment.date}\\n⏰ ${appointment.time}\\n\\nPara reagendar, entre em contato conosco.`;\n    break;\n    \n  case 'reschedule':\n    newStatus = 'rescheduling_requested';\n    responseMessage = `📅 *Solicitação de Reagendamento*\\n\\nRecebemos sua solicitação para reagendar.\\nEm breve entraremos em contato para definir uma nova data.\\n\\nAgendamento atual:\\n📅 ${appointment.date}\\n⏰ ${appointment.time}`;\n    break;\n    \n  default:\n    responseMessage = `🤔 *Não entendi sua resposta*\\n\\nPara seu agendamento em ${appointment.date} às ${appointment.time}:\\n\\n✅ Responda *SIM* para confirmar\\n❌ Responda *NÃO* para cancelar\\n📅 Responda *REAGENDAR* para remarcar`;\n    break;\n}\n\nconsole.log('🔄 Processando ação:', { action: response.response_action, newStatus, appointmentId: appointment.id });\n\nreturn [{\n  json: {\n    appointment_id: appointment.id,\n    professional_id: appointment.professional_id,\n    new_status: newStatus,\n    response_message: responseMessage,\n    client_phone: response.phone_number,\n    response_action: response.response_action,\n    original_message: response.message_content\n  }\n}];"
+      },
+      "id": "process-response-action",
+      "name": "Processar Ação da Resposta",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [880, 0]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.appointment_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.new_status }}",
+            "client_confirmed": "={{ $json.response_action === 'confirm' ? true : false }}",
+            "client_response_at": "={{ new Date().toISOString() }}",
+            "client_response_message": "={{ $json.original_message }}",
+            "updated_at": "={{ new Date().toISOString() }}"
+          }
+        }
+      },
+      "id": "update-appointment",
+      "name": "Atualizar Agendamento",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1100, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "PyDYgooYSuk42eDc",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "whatsapp_interactions",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "appointment_id": "={{ $json.appointment_id }}",
+            "professional_id": "={{ $json.professional_id }}",
+            "phone_number": "={{ $json.client_phone }}",
+            "message_type": "inbound",
+            "message_content": "={{ $json.original_message }}",
+            "response_action": "={{ $json.response_action }}",
+            "processed": true,
+            "processed_at": "={{ new Date().toISOString() }}"
+          }
+        }
+      },
+      "id": "log-interaction",
+      "name": "Registrar Interação",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1320, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "PyDYgooYSuk42eDc",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.response_action }}",
+              "rightValue": "unclear",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combineOperation": "all"
+        },
+        "options": {}
+      },
+      "id": "check-should-respond",
+      "name": "Verificar se Deve Responder",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1540, 0]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "whatsapp_connection",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "professional_id",
+              "keyValue": "={{ $json.professional_id }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "connected"
+            }
+          ]
+        }
+      },
+      "id": "get-whatsapp-connection",
+      "name": "Buscar Conexão WhatsApp",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1760, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "PyDYgooYSuk42eDc",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://evo.ab7digital.com.br/message/sendText/{{ $('Buscar Conexão WhatsApp').item.json.instance_name }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "evolutionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Buscar Conexão WhatsApp').item.json.evolution_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Processar Ação da Resposta').item.json.client_phone }}\",\n  \"textMessage\": {\n    \"text\": \"{{ $('Processar Ação da Resposta').item.json.response_message }}\"\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "send-response-message",
+      "name": "Enviar Mensagem de Resposta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1980, 0],
+      "credentials": {
+        "evolutionApi": {
+          "id": "4T33VkgBnOjagecK",
+          "name": "Evolution account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Mensagem Recebida": {
+      "main": [
+        [
+          {
+            "node": "Processar Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Buscar Agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Agendamento": {
+      "main": [
+        [
+          {
+            "node": "Verificar se Agendamento Existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar se Agendamento Existe": {
+      "main": [
+        [
+          {
+            "node": "Processar Ação da Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Ação da Resposta": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Agendamento": {
+      "main": [
+        [
+          {
+            "node": "Registrar Interação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Interação": {
+      "main": [
+        [
+          {
+            "node": "Verificar se Deve Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar se Deve Responder": {
+      "main": [
+        [
+          {
+            "node": "Buscar Conexão WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Conexão WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensagem de Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "response-processing-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

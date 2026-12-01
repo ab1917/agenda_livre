@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Alanna Sampaio — Agendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose:    #c9748a;
+  --rose-dk: #a85570;
+  --rose-lt: #f5dde4;
+  --rose-xs: #fdf1f4;
+  --nude:    #e8d5c4;
+  --nude-lt: #faf5f0;
+  --brown:   #6b4c3b;
+  --dark:    #2b1f1a;
+  --mid:     #7a6560;
+  --border:  #ecddd6;
+  --white:   #ffffff;
+  --green:   #5d9b84;
+  --gold:    #c4a052;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--nude-lt);
+  color:var(--dark);
+  min-height:100vh;
+}
+
+/* ── TOPO ── */
+.topbar{
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(0,0,0,0.05);
+}
+.topbar-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;
+}
+.studio-brand{display:flex;align-items:center;gap:14px}
+.brand-avatar{
+  width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(135deg,var(--rose),var(--rose-dk));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;
+  font-size:20px;color:white;font-style:italic;
+  box-shadow:0 4px 12px rgba(201,116,138,0.35);
+}
+.brand-info strong{
+  display:block;font-family:'Playfair Display',serif;
+  font-size:18px;color:var(--dark);font-weight:700;
+}
+.brand-info span{font-size:12px;color:var(--mid);letter-spacing:.5px}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.loc-tag{
+  font-size:12px;color:var(--mid);
+  display:flex;align-items:center;gap:5px;
+}
+.rating-tag{
+  display:flex;align-items:center;gap:5px;
+  font-size:12px;font-weight:700;color:var(--gold);
+}
+.btn-whats{
+  display:flex;align-items:center;gap:7px;
+  padding:9px 18px;
+  background:#25d366;color:white;
+  border:none;border-radius:50px;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .2s;
+  text-decoration:none;
+}
+.btn-whats:hover{background:#1ebe5d;transform:translateY(-1px)}
+
+/* ── HERO BANNER ── */
+.hero{
+  background:linear-gradient(135deg,var(--rose-dk) 0%,var(--rose) 50%,#d4889a 100%);
+  padding:40px 24px;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-content{position:relative;z-index:1}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(28px,5vw,48px);
+  color:white;font-weight:700;
+  margin-bottom:8px;
+  text-shadow:0 2px 12px rgba(0,0,0,0.15);
+}
+.hero h1 em{font-style:italic;font-weight:400}
+.hero p{font-size:15px;color:rgba(255,255,255,.85);margin-bottom:24px}
+.hero-badges{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.hero-badge{
+  background:rgba(255,255,255,.18);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:50px;padding:7px 16px;
+  font-size:12px;color:white;font-weight:600;
+  display:flex;align-items:center;gap:6px;
+}
+
+/* ── STEPS PROGRESS ── */
+.steps-wrap{
+  background:white;
+  border-bottom:1px solid var(--border);
+  padding:0 24px;
+}
+.steps-inner{
+  max-width:900px;margin:0 auto;
+  display:flex;
+}
+.step-item{
+  flex:1;display:flex;align-items:center;gap:10px;
+  padding:16px 0;cursor:pointer;
+  position:relative;
+  transition:all .2s;
+}
+.step-item:not(:last-child)::after{
+  content:'';
+  position:absolute;right:0;top:50%;
+  width:40%;height:2px;
+  background:var(--border);
+  transform:translateY(-50%);
+  margin-right:-20%;
+}
+.step-item.done:not(:last-child)::after{background:var(--rose)}
+.sn{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--border);color:var(--mid);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;flex-shrink:0;
+  position:relative;z-index:1;transition:all .3s;
+}
+.step-item.active .sn{background:var(--rose);color:white;box-shadow:0 0 0 4px var(--rose-lt)}
+.step-item.done .sn{background:var(--green);color:white}
+.sl{font-size:12px;font-weight:700;color:var(--mid);white-space:nowrap}
+.step-item.active .sl{color:var(--rose)}
+.step-item.done .sl{color:var(--green)}
+
+/* ── LAYOUT ── */
+.page{max-width:1100px;margin:0 auto;padding:32px 24px;display:grid;grid-template-columns:1fr 340px;gap:24px}
+
+/* ── CARD ── */
+.card{
+  background:white;border-radius:20px;
+  padding:28px;
+  border:1px solid var(--border);
+  box-shadow:0 4px 24px rgba(0,0,0,0.04);
+  margin-bottom:20px;
+  animation:fadeUp .4s ease-out;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.card-head{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:22px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+.card-icon{
+  width:38px;height:38px;border-radius:12px;
+  background:var(--rose-lt);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.card-head-text strong{display:block;font-size:16px;font-weight:700;color:var(--dark)}
+.card-head-text span{font-size:12px;color:var(--mid)}
+
+/* ── SERVIÇOS ── */
+.cat-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.cat-btn{
+  padding:7px 16px;border-radius:50px;
+  border:1.5px solid var(--border);
+  background:transparent;
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;
+  color:var(--mid);cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:5px;
+}
+.cat-btn:hover{border-color:var(--rose);color:var(--rose)}
+.cat-btn.active{background:var(--rose);color:white;border-color:var(--rose)}
+
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.svc-card{
+  border:2px solid var(--border);border-radius:14px;
+  padding:16px;cursor:pointer;transition:all .25s;
+  position:relative;background:white;
+}
+.svc-card:hover{border-color:var(--rose);transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,116,138,0.12)}
+.svc-card.selected{border-color:var(--rose);background:var(--rose-xs)}
+.svc-sel-badge{
+  position:absolute;top:10px;right:10px;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--rose);color:white;
+  font-size:12px;display:none;
+  align-items:center;justify-content:center;
+}
+.svc-card.selected .svc-sel-badge{display:flex}
+.svc-emoji{font-size:26px;margin-bottom:10px}
+.svc-name{font-size:14px;font-weight:700;margin-bottom:4px;color:var(--dark)}
+.svc-desc{font-size:11px;color:var(--mid);margin-bottom:12px;line-height:1.5}
+.svc-foot{display:flex;justify-content:space-between;align-items:center}
+.svc-dur{
+  font-size:11px;font-weight:700;color:var(--mid);
+  background:var(--nude-lt);border-radius:50px;padding:3px 10px;
+  display:flex;align-items:center;gap:4px;
+}
+.svc-price{font-size:16px;font-weight:800;color:var(--rose)}
+
+/* ── PROFISSIONAIS ── */
+.pro-search{
+  position:relative;margin-bottom:20px;
+}
+.pro-search input{
+  width:100%;padding:11px 14px 11px 40px;
+  border:1.5px solid var(--border);border-radius:10px;
+  font-family:'Nunito',sans-serif;font-size:14px;color:var(--dark);
+  outline:none;transition:border-color .2s;
+}
+.pro-search input:focus{border-color:var(--rose)}
+.pro-search::before{
+  content:'🔍';position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;
+}
+.pros-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pro-card{
+  border:2px solid var(--border);border-radius:16px;
+  padding:18px 14px;text-align:center;cursor:pointer;
+  transition:all .25s;position:relative;background:white;
+}
+.pro-card:hover{border-color:var(--rose);transform:translateY(-3px);box-shadow:0 10px 28px rgba(201,116,138,0.15)}
+.pro-card.selected{border-color:var(--rose);background:var(--rose-xs)}
+.pro-card.unavailable{opacity:.4;cursor:not-allowed;pointer-events:none}
+.pro-sel{
+  position:absolute;top:10px;right:10px;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--rose);color:white;font-size:11px;
+  display:none;align-items:center;justify-content:center;
+}
+.pro-card.selected .pro-sel{display:flex}
+.pro-pic{
+  width:60px;height:60px;border-radius:50%;margin:0 auto 10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:700;font-family:'Playfair Display',serif;
+  color:white;font-style:italic;
+  box-shadow:0 4px 12px rgba(0,0,0,0.12);
+}
+.pro-name{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:3px}
+.pro-role{font-size:11px;color:var(--mid);margin-bottom:8px;line-height:1.4}
+.pro-stars{font-size:11px;color:var(--gold);margin-bottom:6px}
+.pro-tag{
+  display:inline-block;font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:50px;
+  background:var(--rose-lt);color:var(--rose);
+}
+.pro-tag.green-tag{background:#e8f5f0;color:var(--green)}
+.pro-avail{font-size:10px;color:var(--green);font-weight:700;margin-top:6px}
+
+/* ── CALENDÁRIO ── */
+.cal-wrap{margin-bottom:24px}
+.cal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.cal-month-label{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--dark)}
+.cal-nav-btns{display:flex;gap:6px}
+.cal-nav-btn{
+  width:34px;height:34px;border-radius:10px;
+  border:1.5px solid var(--border);background:transparent;
+  cursor:pointer;font-size:16px;color:var(--dark);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.cal-nav-btn:hover{background:var(--rose);color:white;border-color:var(--rose)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-dn{font-size:10px;font-weight:700;color:var(--mid);padding:6px 0;letter-spacing:.5px}
+.cal-d{
+  font-size:13px;font-weight:600;padding:10px 0;
+  border-radius:10px;cursor:pointer;color:var(--dark);
+  transition:all .15s;
+}
+.cal-d:hover:not(.cal-past):not(.cal-empty){background:var(--rose-lt);color:var(--rose)}
+.cal-d.cal-sel{background:var(--rose)!important;color:white!important;font-weight:800}
+.cal-d.cal-today{color:var(--rose);font-weight:800;border:2px solid var(--rose-lt)}
+.cal-d.cal-past{color:rgba(0,0,0,.2);cursor:default}
+.cal-d.cal-empty{pointer-events:none}
+
+/* ── HORÁRIOS ── */
+.time-section-label{
+  font-size:12px;font-weight:700;color:var(--mid);
+  margin-bottom:12px;letter-spacing:.5px;
+  display:flex;align-items:center;gap:8px;
+}
+.time-section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.times-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.ts{
+  padding:9px 16px;border:1.5px solid var(--border);
+  border-radius:10px;font-size:13px;font-weight:700;
+  cursor:pointer;color:var(--dark);transition:all .15s;
+  font-family:'Nunito',sans-serif;
+}
+.ts:hover{border-color:var(--rose);color:var(--rose);background:var(--rose-xs)}
+.ts.ts-sel{background:var(--rose);color:white;border-color:var(--rose)}
+.ts.ts-off{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+.ts.ts-few{border-color:var(--gold);color:var(--gold)}
+
+/* ── FORMULÁRIO ── */
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg.full{grid-column:1/-1}
+.flabel{font-size:12px;font-weight:700;color:var(--dark);letter-spacing:.3px}
+.finput{
+  padding:11px 14px;
+  border:1.5px solid var(--border);border-radius:10px;
+  font-family:'Nunito',sans-serif;font-size:14px;color:var(--dark);
+  outline:none;transition:all .2s;background:white;
+}
+.finput:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(201,116,138,0.1)}
+.finput::placeholder{color:rgba(0,0,0,.25)}
+select.finput{appearance:none;cursor:pointer}
+
+/* ── SIDEBAR ── */
+.sidebar{position:sticky;top:96px;align-self:start}
+.sum-card{background:white;border-radius:20px;padding:24px;border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,0.05);margin-bottom:16px}
+.sum-title{
+  font-family:'Playfair Display',serif;font-size:18px;font-weight:700;
+  color:var(--dark);margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sum-edit{font-size:12px;font-family:'Nunito',sans-serif;color:var(--rose);cursor:pointer;font-weight:700}
+.sum-empty{
+  text-align:center;padding:20px 0;
+  font-size:13px;color:var(--mid);line-height:1.8;
+}
+.sum-empty .emoji{font-size:36px;margin-bottom:8px;display:block}
+.sum-row{
+  display:flex;gap:12px;padding:12px 0;
+  border-bottom:1px solid var(--border);
+}
+.sum-row:last-of-type{border-bottom:none}
+.sum-ico{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--rose-lt);display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;
+}
+.sum-text strong{display:block;font-size:13px;font-weight:700;color:var(--dark);margin-bottom:2px}
+.sum-text span{font-size:11px;color:var(--mid)}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.price-line{display:flex;justify-content:space-between;align-items:center;padding:3px 0}
+.price-line span{font-size:13px;color:var(--mid)}
+.price-line strong{font-size:13px;color:var(--dark)}
+.price-line.total{margin-top:10px;padding-top:12px;border-top:2px solid var(--border)}
+.price-line.total span{font-size:16px;font-weight:800;color:var(--dark)}
+.price-line.total strong{font-size:24px;font-weight:800;color:var(--rose)}
+
+.btn-confirm{
+  width:100%;padding:16px;
+  background:linear-gradient(135deg,var(--rose),var(--rose-dk));
+  color:white;border:none;border-radius:14px;
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 6px 20px rgba(201,116,138,0.4);
+  letter-spacing:.3px;
+}
+.btn-confirm:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(201,116,138,0.5)}
+.btn-confirm:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.lgpd{text-align:center;font-size:11px;color:var(--mid);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:5px}
+.help-card{
+  background:var(--nude-lt);border:1px solid var(--border);
+  border-radius:16px;padding:18px;
+}
+.help-card p:first-child{font-size:13px;font-weight:700;margin-bottom:8px;color:var(--dark)}
+.help-card p:last-child{font-size:12px;color:var(--mid);line-height:1.7}
+.help-card a{color:var(--rose);font-weight:700;text-decoration:none}
+
+/* ── CONFIRM MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:999;display:flex;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:white;border-radius:24px;padding:40px;
+  max-width:440px;width:100%;text-align:center;
+  transform:scale(.9);transition:transform .3s;
+}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-icon{font-size:56px;margin-bottom:16px}
+.modal h2{font-family:'Playfair Display',serif;font-size:26px;color:var(--dark);margin-bottom:10px}
+.modal p{font-size:14px;color:var(--mid);line-height:1.7;margin-bottom:24px}
+.modal-detail{
+  background:var(--rose-xs);border:1px solid var(--rose-lt);
+  border-radius:12px;padding:16px;margin-bottom:24px;text-align:left;
+}
+.modal-detail p{font-size:13px;color:var(--dark);margin-bottom:4px;margin:0;}
+.modal-detail p+p{margin-top:6px}
+.modal-detail strong{color:var(--rose)}
+.modal-btns{display:flex;gap:12px;justify-content:center}
+.btn-modal-wpp{
+  flex:1;padding:13px;background:#25d366;color:white;
+  border:none;border-radius:12px;font-family:'Nunito',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.btn-modal-wpp:hover{background:#1ebe5d}
+.btn-modal-close{
+  flex:1;padding:13px;background:var(--border);color:var(--dark);
+  border:none;border-radius:12px;font-family:'Nunito',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;
+}
+
+/* ── NOTICE ── */
+.step-notice{
+  text-align:center;padding:28px;
+  background:var(--rose-xs);border:2px dashed var(--rose-lt);
+  border-radius:16px;color:var(--mid);font-size:14px;
+}
+.step-notice span{font-size:32px;display:block;margin-bottom:10px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:860px){
+  .page{grid-template-columns:1fr}
+  .sidebar{position:static}
+  .topbar-right .loc-tag,.topbar-right .rating-tag{display:none}
+  .pros-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .f-grid{grid-template-columns:1fr}
+  .fg.full{grid-column:1}
+  .steps-inner .sl{display:none}
+  .hero h1{font-size:28px}
+}
+@media(max-width:480px){
+  .svc-grid{grid-template-columns:1fr 1fr}
+  .topbar-inner{gap:10px}
+  .brand-info span{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPO -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="studio-brand">
+      <div class="brand-avatar">A</div>
+      <div class="brand-info">
+        <strong>Studio Alanna Sampaio</strong>
+        <span>Beleza &amp; Estética Avançada</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="loc-tag">📍 Aracaju, SE</div>
+      <div class="rating-tag">★ 4.9 <span style="color:var(--mid);font-weight:400">(312 avaliações)</span></div>
+      <a href="https://wa.me/5579999999999" class="btn-whats">
+        <svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Falar no WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <h1>Agende seu horário com <em>facilidade</em> 🌸</h1>
+    <p>Escolha o serviço, profissional e o melhor horário para você</p>
+    <div class="hero-badges">
+      <div class="hero-badge">✨ 8 profissionais</div>
+      <div class="hero-badge">💅 Mais de 30 serviços</div>
+      <div class="hero-badge">🕐 Confirmação imediata</div>
+      <div class="hero-badge">❌ Cancelamento grátis</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEPS -->
+<div class="steps-wrap">
+  <div class="steps-inner">
+    <div class="step-item active" data-step="1" onclick="goStep(1)">
+      <div class="sn" id="sn1">1</div>
+      <div class="sl">Serviço</div>
+    </div>
+    <div class="step-item" data-step="2" onclick="goStep(2)">
+      <div class="sn" id="sn2">2</div>
+      <div class="sl">Profissional</div>
+    </div>
+    <div class="step-item" data-step="3" onclick="goStep(3)">
+      <div class="sn" id="sn3">3</div>
+      <div class="sl">Data &amp; Hora</div>
+    </div>
+    <div class="step-item" data-step="4" onclick="goStep(4)">
+      <div class="sn" id="sn4">4</div>
+      <div class="sl">Seus dados</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+  <div class="main-col" id="mainCol">
+
+    <!-- STEP 1: SERVIÇOS -->
+    <div id="step1" class="step-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">💅</div>
+          <div class="card-head-text">
+            <strong>Qual serviço você deseja?</strong>
+            <span>Selecione um ou mais serviços</span>
+          </div>
+        </div>
+        <div class="cat-row" id="catRow">
+          <button class="cat-btn active" onclick="filterCat(this,'todos')">🌟 Todos</button>
+          <button class="cat-btn" onclick="filterCat(this,'unhas')">💅 Unhas</button>
+          <button class="cat-btn" onclick="filterCat(this,'cabelo')">💇 Cabelo</button>
+          <button class="cat-btn" onclick="filterCat(this,'estetica')">✨ Estética</button>
+          <button class="cat-btn" onclick="filterCat(this,'sobrancelha')">🪮 Sobrancelha</button>
+          <button class="cat-btn" onclick="filterCat(this,'maquiagem')">💄 Maquiagem</button>
+        </div>
+        <div class="svc-grid" id="svcGrid"></div>
+        <div style="margin-top:20px;text-align:right">
+          <button class="btn-confirm" style="width:auto;padding:13px 32px" onclick="nextStep(1)" id="btnNextSvc" disabled>Próximo: Escolher Profissional →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: PROFISSIONAIS -->
+    <div id="step2" class="step-panel" style="display:none">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">👩</div>
+          <div class="card-head-text">
+            <strong>Escolha o profissional</strong>
+            <span>Veja quem realiza o serviço selecionado</span>
+          </div>
+        </div>
+        <div class="pro-search">
+          <input type="text" id="proSearch" placeholder="Buscar profissional..." oninput="filterPros(this.value)">
+        </div>
+        <div class="pros-grid" id="prosGrid"></div>
+        <div style="margin-top:20px;display:flex;gap:12px;justify-content:space-between">
+          <button class="btn-confirm" style="width:auto;padding:13px 28px;background:var(--border);color:var(--dark);box-shadow:none" onclick="goStep(1)">← Voltar</button>
+          <button class="btn-confirm" style="width:auto;padding:13px 32px" onclick="nextStep(2)" id="btnNextPro" disabled>Próximo: Escolher Data →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: DATA & HORA -->
+    <div id="step3" class="step-panel" style="display:none">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">📅</div>
+          <div class="card-head-text">
+            <strong>Escolha a data e horário</strong>
+            <span id="proNameLabel">Profissional selecionado</span>
+          </div>
+        </div>
+        <div class="cal-wrap">
+          <div class="cal-top">
+            <span class="cal-month-label" id="calMonthLabel"></span>
+            <div class="cal-nav-btns">
+              <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+              <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div id="timeSection" style="display:none">
+          <div class="time-section-label">☀️ Manhã</div>
+          <div class="times-grid" id="timeManha"></div>
+          <div class="time-section-label">🌤️ Tarde</div>
+          <div class="times-grid" id="timeTarde"></div>
+          <div class="time-section-label">🌙 Noite</div>
+          <div class="times-grid" id="timeNoite"></div>
+        </div>
+        <div style="margin-top:20px;display:flex;gap:12px;justify-content:space-between">
+          <button class="btn-confirm" style="width:auto;padding:13px 28px;background:var(--border);color:var(--dark);box-shadow:none" onclick="goStep(2)">← Voltar</button>
+          <button class="btn-confirm" style="width:auto;padding:13px 32px" onclick="nextStep(3)" id="btnNextDate" disabled>Próximo: Seus dados →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: DADOS -->
+    <div id="step4" class="step-panel" style="display:none">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">👤</div>
+          <div class="card-head-text">
+            <strong>Seus dados</strong>
+            <span>Para confirmar o agendamento</span>
+          </div>
+        </div>
+        <div class="f-grid">
+          <div class="fg">
+            <label class="flabel">Nome completo *</label>
+            <input class="finput" type="text" id="fNome" placeholder="Seu nome completo">
+          </div>
+          <div class="fg">
+            <label class="flabel">WhatsApp *</label>
+            <input class="finput" type="tel" id="fTel" placeholder="(79) 99999-9999">
+          </div>
+          <div class="fg">
+            <label class="flabel">E-mail</label>
+            <input class="finput" type="email" id="fEmail" placeholder="seu@email.com">
+          </div>
+          <div class="fg">
+            <label class="flabel">Como nos conheceu?</label>
+            <select class="finput" id="fOrigem">
+              <option value="">Selecionar</option>
+              <option>Instagram</option>
+              <option>Indicação de amigo</option>
+              <option>Google</option>
+              <option>TikTok</option>
+              <option>Já sou cliente</option>
+            </select>
+          </div>
+          <div class="fg full">
+            <label class="flabel">Observações (opcional)</label>
+            <input class="finput" type="text" id="fObs" placeholder="Alguma preferência ou informação importante?">
+          </div>
+        </div>
+        <div style="margin-top:24px;display:flex;gap:12px;justify-content:space-between">
+          <button class="btn-confirm" style="width:auto;padding:13px 28px;background:var(--border);color:var(--dark);box-shadow:none" onclick="goStep(3)">← Voltar</button>
+          <button class="btn-confirm" style="width:auto;padding:13px 32px" onclick="confirmarAgendamento()">🌸 Confirmar Agendamento</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-col -->
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sum-card">
+      <div class="sum-title">
+        Resumo
+        <span class="sum-edit" onclick="goStep(1)">Editar</span>
+      </div>
+      <div id="sumContent">
+        <div class="sum-empty">
+          <span class="emoji">🌸</span>
+          Seu resumo aparecerá<br>conforme você avança
+        </div>
+      </div>
+    </div>
+    <button class="btn-confirm" id="btnFinal" onclick="confirmarAgendamento()" disabled>🌸 Confirmar Agendamento</button>
+    <p class="lgpd">🔒 Dados protegidos pela LGPD</p>
+    <div style="height:14px"></div>
+    <div class="help-card">
+      <p>💬 Precisa de ajuda?</p>
+      <p>Fale conosco pelo <a href="https://wa.me/5579999999999">WhatsApp</a> ou ligue <strong>(79) 99999-9999</strong>.<br>Atendimento seg–sáb das 9h às 19h.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÃO -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h2>Pré-agendamento enviado!</h2>
+    <p>Recebemos sua solicitação. Nossa equipe vai confirmar via WhatsApp em instantes.</p>
+    <div class="modal-detail" id="modalDetail"></div>
+    <div class="modal-btns">
+      <button class="btn-modal-wpp" onclick="abrirWhats()">
+        ✅ Confirmar pelo WhatsApp
+      </button>
+      <button class="btn-modal-close" onclick="fecharModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════
+   DADOS
+══════════════════════════════════ */
+const SERVICES = [
+  {id:'s1',cat:'unhas',emoji:'💅',name:'Manicure Simples',desc:'Cutícula + esmaltação',dur:'50 min',price:'R$45'},
+  {id:'s2',cat:'unhas',emoji:'💎',name:'Pedicure Completo',desc:'Hidratação + esmaltação',dur:'60 min',price:'R$55'},
+  {id:'s3',cat:'unhas',emoji:'✨',name:'Gel / Acrílico',desc:'Alongamento profissional',dur:'90 min',price:'R$130'},
+  {id:'s4',cat:'unhas',emoji:'🎨',name:'Nail Art',desc:'Decoração personalizada',dur:'30 min',price:'R$40'},
+  {id:'s5',cat:'cabelo',emoji:'✂️',name:'Corte Feminino',desc:'Corte + finalização',dur:'60 min',price:'R$80'},
+  {id:'s6',cat:'cabelo',emoji:'🌀',name:'Escova Progressiva',desc:'Alisamento + brilho',dur:'180 min',price:'R$220'},
+  {id:'s7',cat:'cabelo',emoji:'🎨',name:'Coloração',desc:'Pintura + hidratação',dur:'120 min',price:'R$180'},
+  {id:'s8',cat:'cabelo',emoji:'💧',name:'Hidratação Capilar',desc:'Tratamento profundo',dur:'60 min',price:'R$90'},
+  {id:'s9',cat:'estetica',emoji:'🌿',name:'Limpeza de Pele',desc:'Extração + máscara',dur:'60 min',price:'R$120'},
+  {id:'s10',cat:'estetica',emoji:'💆',name:'Drenagem Linfática',desc:'Modeladora ou relaxante',dur:'60 min',price:'R$100'},
+  {id:'s11',cat:'estetica',emoji:'🔥',name:'Depilação (perna)',desc:'Cera quente ou fria',dur:'40 min',price:'R$70'},
+  {id:'s12',cat:'sobrancelha',emoji:'🪮',name:'Design + Henna',desc:'Modelagem + coloração',dur:'40 min',price:'R$65'},
+  {id:'s13',cat:'sobrancelha',emoji:'⚡',name:'Micropigmentação',desc:'Efeito natural duradouro',dur:'120 min',price:'R$450'},
+  {id:'s14',cat:'sobrancelha',emoji:'🌸',name:'Laminação',desc:'Alinhamento e fixação',dur:'45 min',price:'R$80'},
+  {id:'s15',cat:'maquiagem',emoji:'💄',name:'Maquiagem Social',desc:'Make para eventos',dur:'60 min',price:'R$150'},
+  {id:'s16',cat:'maquiagem',emoji:'👰',name:'Maquiagem Noiva',desc:'Produção completa',dur:'90 min',price:'R$320'},
+];
+
+const PROS = [
+  {id:'p1',name:'Alanna Sampaio',role:'Sócia-fundadora\nCabelo & Estética',initials:'AS',color:'#c9748a',rating:'4.9',tag:'Especialista',cats:['cabelo','estetica','sobrancelha','maquiagem']},
+  {id:'p2',name:'Fernanda Lima',role:'Nail Designer\nUnhas & Arte',initials:'FL',color:'#a05cb0',rating:'5.0',tag:'TOP',cats:['unhas']},
+  {id:'p3',name:'Beatriz Santos',role:'Sobrancelha\n& Estética',initials:'BS',color:'#d4888a',rating:'4.8',tag:'Popular',cats:['sobrancelha','estetica']},
+  {id:'p4',name:'Carla Oliveira',role:'Colorista\nCabelo',initials:'CO',color:'#c47a44',rating:'4.9',tag:'Colorista',cats:['cabelo']},
+  {id:'p5',name:'Juliana Reis',role:'Manicure\n& Pedicure',initials:'JR',color:'#5d9b84',rating:'4.7',tag:'',cats:['unhas']},
+  {id:'p6',name:'Mariana Costa',role:'Estética\nCorporal',initials:'MC',color:'#7b7bb0',rating:'4.8',tag:'',cats:['estetica']},
+  {id:'p7',name:'Priscila Gomes',role:'Maquiadora\nProfissional',initials:'PG',color:'#b05c7a',rating:'4.9',tag:'Destaque',cats:['maquiagem','sobrancelha']},
+  {id:'p8',name:'Tatiane Melo',role:'Cabeleireira\n& Estética',initials:'TM',color:'#9b7a5d',rating:'4.6',tag:'',cats:['cabelo','estetica']},
+];
+
+const TIMES_MANHA = ['08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30'];
+const TIMES_TARDE = ['12:00','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00'];
+const TIMES_NOITE = ['17:30','18:00','18:30','19:00'];
+const OFF_TIMES   = ['09:00','11:00','14:00','16:30','18:30'];
+const FEW_TIMES   = ['08:30','13:30','17:30'];
+
+/* STATE */
+let state = {
+  step: 1,
+  selectedSvc: null,
+  selectedPro: null,
+  selectedDate: null,
+  selectedTime: null,
+  calYear: 2026,
+  calMonth: 2, // 0-indexed → march
+  catFilter: 'todos',
+};
+
+/* ══════════════════════════════════
+   RENDER SERVIÇOS
+══════════════════════════════════ */
+function renderServices(){
+  const grid = document.getElementById('svcGrid');
+  const svcs = state.catFilter === 'todos'
+    ? SERVICES
+    : SERVICES.filter(s => s.cat === state.catFilter);
+  grid.innerHTML = svcs.map(s=>`
+    <div class="svc-card ${state.selectedSvc===s.id?'selected':''}" onclick="selectSvc('${s.id}')">
+      <div class="svc-sel-badge">✓</div>
+      <div class="svc-emoji">${s.emoji}</div>
+      <div class="svc-name">${s.name}</div>
+      <div class="svc-desc">${s.desc}</div>
+      <div class="svc-foot">
+        <span class="svc-dur">⏱ ${s.dur}</span>
+        <span class="svc-price">${s.price}</span>
+      </div>
+    </div>`).join('');
+}
+function filterCat(btn, cat){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  state.catFilter = cat;
+  renderServices();
+}
+function selectSvc(id){
+  state.selectedSvc = id;
+  document.getElementById('btnNextSvc').disabled = false;
+  renderServices();
+  updateSummary();
+}
+
+/* ══════════════════════════════════
+   RENDER PROFISSIONAIS
+══════════════════════════════════ */
+function renderPros(filter=''){
+  const grid = document.getElementById('prosGrid');
+  const svc = SERVICES.find(s=>s.id===state.selectedSvc);
+  let list = svc ? PROS.filter(p=>p.cats.includes(svc.cat)) : PROS;
+  if(filter) list = list.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())||p.role.toLowerCase().includes(filter.toLowerCase()));
+  const others = svc ? PROS.filter(p=>!p.cats.includes(svc.cat)) : [];
+
+  const renderCard = (p, unavail=false) => `
+    <div class="pro-card ${state.selectedPro===p.id&&!unavail?'selected':''} ${unavail?'unavailable':''}" onclick="${unavail?'':'selectPro(\''+p.id+'\')'}">
+      <div class="pro-sel">✓</div>
+      <div class="pro-pic" style="background:${p.color}">${p.initials}</div>
+      <div class="pro-name">${p.name}</div>
+      <div class="pro-role">${p.role.replace('\n','<br>')}</div>
+      <div class="pro-stars">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5-Math.floor(p.rating))} ${p.rating}</div>
+      ${p.tag?`<span class="pro-tag">${p.tag}</span>`:''}
+      ${!unavail?`<div class="pro-avail">● Disponível hoje</div>`:''}
+    </div>`;
+
+  grid.innerHTML = list.map(p=>renderCard(p)).join('')
+    + (others.length && !filter ? `<div style="grid-column:1/-1;font-size:12px;color:var(--mid);font-weight:700;padding:12px 0 4px;letter-spacing:.5px">OUTROS PROFISSIONAIS (não realizam este serviço)</div>`+others.map(p=>renderCard(p,true)).join('') : '');
+}
+function filterPros(v){ renderPros(v); }
+function selectPro(id){
+  state.selectedPro = id;
+  document.getElementById('btnNextPro').disabled = false;
+  renderPros(document.getElementById('proSearch').value);
+  const p = PROS.find(x=>x.id===id);
+  document.getElementById('proNameLabel').textContent = p ? p.name+' — '+p.role.replace('\n',' | ') : '';
+  updateSummary();
+}
+
+/* ══════════════════════════════════
+   CALENDÁRIO
+══════════════════════════════════ */
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DIAS  = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+function renderCal(){
+  const {calYear:y, calMonth:m} = state;
+  document.getElementById('calMonthLabel').textContent = MESES[m]+' '+y;
+  const first = new Date(y,m,1).getDay();
+  const days  = new Date(y,m+1,0).getDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+  let html = DIAS.map(d=>`<div class="cal-dn">${d}</div>`).join('');
+  for(let i=0;i<first;i++) html+=`<div class="cal-d cal-empty"></div>`;
+  for(let d=1;d<=days;d++){
+    const dt = new Date(y,m,d);
+    const isPast = dt < today;
+    const isTod = dt.getTime()===today.getTime();
+    const isSel = state.selectedDate && dt.getTime()===state.selectedDate.getTime();
+    const dow = dt.getDay();
+    const isSun = dow===0;
+    html+=`<div class="cal-d${isPast?'cal-empty cal-past':''} ${isTod?' cal-today':''} ${isSel?' cal-sel':''} ${isSun&&!isPast?' cal-past':''}" ${!isPast&&!isSun?`onclick="selectDate(new Date(${y},${m},${d}))"`:''}>${d}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+function changeMonth(dir){
+  state.calMonth += dir;
+  if(state.calMonth>11){state.calMonth=0;state.calYear++;}
+  if(state.calMonth<0){state.calMonth=11;state.calYear--;}
+  renderCal();
+}
+function selectDate(dt){
+  state.selectedDate = dt;
+  state.selectedTime = null;
+  document.getElementById('btnNextDate').disabled = true;
+  renderCal();
+  renderTimes();
+  document.getElementById('timeSection').style.display='block';
+  updateSummary();
+}
+function renderTimes(){
+  const render = (ids, times) => {
+    document.getElementById(ids).innerHTML = times.map(t=>`
+      <div class="ts ${OFF_TIMES.includes(t)?'ts-off':''} ${FEW_TIMES.includes(t)?'ts-few':''} ${state.selectedTime===t?'ts-sel':''}" onclick="${OFF_TIMES.includes(t)?'':'selectTime(\''+t+'\')'}">${t}${FEW_TIMES.includes(t)&&!OFF_TIMES.includes(t)?'<span style="font-size:9px;margin-left:2px;color:var(--gold)">!</span>':''}</div>`).join('');
+  };
+  render('timeManha',TIMES_MANHA);
+  render('timeTarde',TIMES_TARDE);
+  render('timeNoite',TIMES_NOITE);
+}
+function selectTime(t){
+  state.selectedTime = t;
+  document.getElementById('btnNextDate').disabled = false;
+  renderTimes();
+  updateSummary();
+}
+
+/* ══════════════════════════════════
+   STEPS
+══════════════════════════════════ */
+function goStep(n){
+  if(n===2 && !state.selectedSvc) return;
+  if(n===3 && !state.selectedPro) return;
+
+  state.step = n;
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('step'+i).style.display = i===n?'block':'none';
+    const item = document.querySelector(`.step-item[data-step="${i}"]`);
+    item.classList.remove('active','done');
+    if(i<n) item.classList.add('done');
+    if(i===n) item.classList.add('active');
+    const sn = document.getElementById('sn'+i);
+    sn.textContent = i<n?'✓':i;
+  });
+
+  if(n===2){ renderPros(); }
+  if(n===3){ state.calYear=2026;state.calMonth=2;renderCal(); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function nextStep(from){
+  goStep(from+1);
+}
+
+/* ══════════════════════════════════
+   RESUMO
+══════════════════════════════════ */
+function updateSummary(){
+  const svc = SERVICES.find(s=>s.id===state.selectedSvc);
+  const pro = PROS.find(p=>p.id===state.selectedPro);
+  const dateStr = state.selectedDate ? state.selectedDate.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'long'}) : null;
+
+  if(!svc){
+    document.getElementById('sumContent').innerHTML=`<div class="sum-empty"><span class="emoji">🌸</span>Seu resumo aparecerá<br>conforme você avança</div>`;
+    document.getElementById('btnFinal').disabled=true;
+    return;
+  }
+  let html='';
+  if(svc) html+=`<div class="sum-row"><div class="sum-ico">${svc.emoji}</div><div class="sum-text"><strong>${svc.name}</strong><span>${svc.dur} · ${svc.price}</span></div></div>`;
+  if(pro) html+=`<div class="sum-row"><div class="sum-ico" style="background:${pro.color};color:white;font-family:'Playfair Display',serif;font-style:italic">${pro.initials}</div><div class="sum-text"><strong>${pro.name}</strong><span>${pro.role.replace('\n',' · ')}</span></div></div>`;
+  if(dateStr) html+=`<div class="sum-row"><div class="sum-ico">📅</div><div class="sum-text"><strong>${dateStr}</strong><span>${state.selectedTime||'Horário não selecionado'}</span></div></div>`;
+  if(svc){
+    html+=`<div class="divider"></div>
+    <div class="price-line"><span>Serviço</span><strong>${svc.price}</strong></div>
+    <div class="price-line"><span>Taxa</span><strong>Grátis</strong></div>
+    <div class="price-line total"><span>Total</span><strong>${svc.price}</strong></div>`;
+  }
+  document.getElementById('sumContent').innerHTML=html;
+
+  const ready = svc && pro && state.selectedDate && state.selectedTime;
+  document.getElementById('btnFinal').disabled = !ready;
+}
+
+/* ══════════════════════════════════
+   CONFIRMAR
+══════════════════════════════════ */
+function confirmarAgendamento(){
+  const nome = document.getElementById('fNome')?.value||'';
+  const tel  = document.getElementById('fTel')?.value||'';
+  if(state.step===4 && (!nome||!tel)){
+    alert('Por favor, preencha nome e WhatsApp para continuar.');
+    return;
+  }
+  const svc  = SERVICES.find(s=>s.id===state.selectedSvc);
+  const pro  = PROS.find(p=>p.id===state.selectedPro);
+  const dateStr = state.selectedDate?.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})||'—';
+  document.getElementById('modalDetail').innerHTML=`
+    <p>🌸 <strong>Serviço:</strong> ${svc?.name||'—'}</p>
+    <p>👩 <strong>Profissional:</strong> ${pro?.name||'—'}</p>
+    <p>📅 <strong>Data:</strong> ${dateStr}</p>
+    <p>⏰ <strong>Horário:</strong> ${state.selectedTime||'—'}</p>
+    ${nome?`<p>👤 <strong>Cliente:</strong> ${nome}</p>`:''}
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function fecharModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function abrirWhats(){
+  const svc=SERVICES.find(s=>s.id===state.selectedSvc);
+  const pro=PROS.find(p=>p.id===state.selectedPro);
+  const nome=document.getElementById('fNome')?.value||'';
+  const dateStr=state.selectedDate?.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})||'—';
+  const msg=encodeURIComponent(`Olá Studio Alanna Sampaio! 🌸\nGostaria de confirmar meu agendamento:\n\n✅ Serviço: ${svc?.name||'—'}\n👩 Profissional: ${pro?.name||'—'}\n📅 Data: ${dateStr} às ${state.selectedTime||'—'}\n👤 Nome: ${nome||'—'}`);
+  window.open('https://wa.me/5579999999999?text='+msg,'_blank');
+}
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+renderServices();
+updateSummary();
+</script>
+</body>
+</html>

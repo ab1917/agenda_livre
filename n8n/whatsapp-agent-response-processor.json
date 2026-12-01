@@ -1,0 +1,393 @@
+{
+  "name": "WhatsApp Agent - Processador de Respostas",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp/agent-response",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "webhook-agent-response",
+      "name": "Webhook Resposta do Cliente",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "whatsapp-agent-response",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vgxZkH6YEV1diBI3",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Processar webhook do Evolution API (MESSAGES_UPSERT)\nconsole.log('📱 Webhook Evolution API recebido:', JSON.stringify($json, null, 2));\n\n// Verificar estrutura do webhook\nif (!$json.data || !$json.data.messages || !Array.isArray($json.data.messages)) {\n  console.log('❌ Estrutura de webhook inválida - não contém mensagens');\n  return [];\n}\n\nconst messages = $json.data.messages;\nif (messages.length === 0) {\n  console.log('❌ Nenhuma mensagem no webhook');\n  return [];\n}\n\nconst message = messages[0];\n\n// Verificar se não é uma mensagem enviada pelo próprio sistema\nif (message.key?.fromMe) {\n  console.log('⏭️ Ignorando mensagem enviada pelo sistema');\n  return [];\n}\n\n// Extrair conteúdo da mensagem\nconst messageText = message.message?.conversation || \n                   message.message?.extendedTextMessage?.text || \n                   message.message?.imageMessage?.caption || \n                   '';\n\nif (!messageText || messageText.trim() === '') {\n  console.log('⏭️ Mensagem sem texto - ignorando');\n  return [];\n}\n\n// Extrair número do telefone\nconst fromNumber = message.key?.remoteJid?.replace('@s.whatsapp.net', '') || '';\nif (!fromNumber) {\n  console.log('❌ Número de telefone não encontrado');\n  return [];\n}\n\n// Normalizar número de telefone (remover caracteres especiais)\nconst normalizedPhone = fromNumber.replace(/\\D/g, '');\n\n// Analisar o conteúdo da mensagem para identificar a intenção\nconst messageContent = messageText.toLowerCase().trim();\nlet responseAction = 'unclear';\nlet confidence = 0;\n\n// Palavras-chave para confirmação\nconst confirmKeywords = ['sim', 'confirmo', 'ok', 'confirmar', 'yes', 'aceito', 'certo', '✅'];\nconst cancelKeywords = ['não', 'nao', 'cancelar', 'cancel', 'no', 'recusar', 'desmarcar', '❌'];\nconst rescheduleKeywords = ['reagendar', 'remarcar', 'mudar', 'trocar', 'alterar', 'outro dia', 'outra data', '📅'];\n\n// Verificar confirmação\nfor (const keyword of confirmKeywords) {\n  if (messageContent.includes(keyword)) {\n    responseAction = 'confirm';\n    confidence = 0.9;\n    break;\n  }\n}\n\n// Verificar cancelamento\nif (responseAction === 'unclear') {\n  for (const keyword of cancelKeywords) {\n    if (messageContent.includes(keyword)) {\n      responseAction = 'cancel';\n      confidence = 0.9;\n      break;\n    }\n  }\n}\n\n// Verificar reagendamento\nif (responseAction === 'unclear') {\n  for (const keyword of rescheduleKeywords) {\n    if (messageContent.includes(keyword)) {\n      responseAction = 'reschedule';\n      confidence = 0.9;\n      break;\n    }\n  }\n}\n\n// Se ainda não identificou, tentar análise mais flexível\nif (responseAction === 'unclear') {\n  if (messageContent.length <= 10) {\n    // Mensagens curtas - mais provável ser confirmação\n    if (messageContent.match(/^(s|si|sim|ok|1|✅)$/)) {\n      responseAction = 'confirm';\n      confidence = 0.7;\n    } else if (messageContent.match(/^(n|nao|não|0|❌)$/)) {\n      responseAction = 'cancel';\n      confidence = 0.7;\n    }\n  }\n}\n\nconsole.log('🔍 Análise da mensagem:', {\n  phone: normalizedPhone,\n  message: messageContent,\n  action: responseAction,\n  confidence: confidence\n});\n\nreturn [{\n  json: {\n    phone_number: normalizedPhone,\n    original_phone: fromNumber,\n    message_content: messageText,\n    message_normalized: messageContent,\n    response_action: responseAction,\n    confidence: confidence,\n    message_id: message.key?.id,\n    timestamp: new Date().toISOString(),\n    instance_name: $json.instance || 'agenda_livre',\n    raw_message: message\n  }\n}];"
+      },
+      "id": "process-incoming-message",
+      "name": "Processar Mensagem Recebida",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "client_phone",
+              "keyValue": "={{ $json.phone_number }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "pending",
+              "operator": "in",
+              "keyValueArray": ["pending", "confirmed", "pending_confirmation"]
+            }
+          ]
+        },
+        "options": {
+          "orderBy": {
+            "fields": [
+              {
+                "column": "appointment_date",
+                "direction": "asc"
+              },
+              {
+                "column": "created_at",
+                "direction": "desc"
+              }
+            ]
+          },
+          "limit": 5
+        }
+      },
+      "id": "find-appointments",
+      "name": "Buscar Agendamentos do Cliente",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [440, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Filtrar agendamentos relevantes\nconst messageData = $('Processar Mensagem Recebida').first().json;\nconst appointments = $input.all().map(item => item.json);\n\nconsole.log('📋 Agendamentos encontrados:', appointments.length);\n\nif (appointments.length === 0) {\n  console.log('❌ Nenhum agendamento encontrado para o telefone:', messageData.phone_number);\n  return [];\n}\n\n// Filtrar agendamentos que podem receber resposta\nconst now = new Date();\nconst relevantAppointments = appointments.filter(apt => {\n  // Verificar se o agendamento é futuro ou muito recente (últimas 24h)\n  const appointmentDate = new Date(apt.appointment_date + 'T' + (apt.appointment_time || '00:00'));\n  const timeDiff = appointmentDate.getTime() - now.getTime();\n  const hoursDiff = timeDiff / (1000 * 60 * 60);\n  \n  // Aceitar agendamentos futuros ou que aconteceram nas últimas 24h\n  return hoursDiff > -24 && apt.status !== 'cancelled' && apt.status !== 'completed';\n});\n\nconsole.log('📋 Agendamentos relevantes:', relevantAppointments.length);\n\nif (relevantAppointments.length === 0) {\n  console.log('❌ Nenhum agendamento relevante encontrado');\n  return [];\n}\n\n// Pegar o agendamento mais próximo\nconst targetAppointment = relevantAppointments[0];\n\nconsole.log('🎯 Agendamento selecionado:', {\n  id: targetAppointment.id,\n  date: targetAppointment.appointment_date,\n  time: targetAppointment.appointment_time,\n  status: targetAppointment.status\n});\n\nreturn [{\n  json: {\n    ...messageData,\n    appointment: targetAppointment,\n    appointment_id: targetAppointment.id,\n    professional_id: targetAppointment.professional_id\n  }\n}];"
+      },
+      "id": "filter-relevant-appointments",
+      "name": "Filtrar Agendamentos Relevantes",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Processar ação baseada na resposta do cliente\nconst data = $input.first().json;\nconst appointment = data.appointment;\nconst response = data;\n\nlet newStatus = appointment.status;\nlet responseMessage = '';\nlet shouldUpdateAppointment = true;\n\n// Formatar data e hora para exibição\nconst appointmentDate = new Date(appointment.appointment_date);\nconst formattedDate = appointmentDate.toLocaleDateString('pt-BR');\nconst formattedTime = appointment.appointment_time || 'Horário não definido';\nconst serviceName = appointment.service_name || 'Consulta';\n\nswitch (response.response_action) {\n  case 'confirm':\n    newStatus = 'confirmed';\n    responseMessage = `✅ *Agendamento Confirmado!*\\n\\nObrigado por confirmar seu agendamento:\\n📅 *Data:* ${formattedDate}\\n⏰ *Horário:* ${formattedTime}\\n💼 *Serviço:* ${serviceName}\\n\\nAguardamos você! 😊\\n\\n📱 Em caso de dúvidas, entre em contato conosco.`;\n    break;\n    \n  case 'cancel':\n    newStatus = 'cancelled';\n    responseMessage = `❌ *Agendamento Cancelado*\\n\\nSeu agendamento foi cancelado com sucesso:\\n📅 *Data:* ${formattedDate}\\n⏰ *Horário:* ${formattedTime}\\n💼 *Serviço:* ${serviceName}\\n\\n📞 Para reagendar, entre em contato conosco.\\n\\nObrigado pela compreensão! 🙏`;\n    break;\n    \n  case 'reschedule':\n    newStatus = 'rescheduling_requested';\n    responseMessage = `📅 *Solicitação de Reagendamento*\\n\\nRecebemos sua solicitação para reagendar:\\n📅 *Data atual:* ${formattedDate}\\n⏰ *Horário atual:* ${formattedTime}\\n💼 *Serviço:* ${serviceName}\\n\\n🔄 Em breve entraremos em contato para definir uma nova data e horário.\\n\\nObrigado! 😊`;\n    break;\n    \n  default:\n    shouldUpdateAppointment = false;\n    responseMessage = `🤔 *Não entendi sua resposta*\\n\\nPara seu agendamento em ${formattedDate} às ${formattedTime}:\\n\\n✅ Responda *SIM* para confirmar\\n❌ Responda *CANCELAR* para cancelar\\n📅 Responda *REAGENDAR* para remarcar\\n\\n📱 Ou entre em contato conosco para mais informações.`;\n    break;\n}\n\nconsole.log('🔄 Processando ação:', {\n  action: response.response_action,\n  newStatus: newStatus,\n  appointmentId: appointment.id,\n  shouldUpdate: shouldUpdateAppointment\n});\n\nreturn [{\n  json: {\n    appointment_id: appointment.id,\n    professional_id: appointment.professional_id,\n    current_status: appointment.status,\n    new_status: newStatus,\n    should_update_appointment: shouldUpdateAppointment,\n    response_message: responseMessage,\n    client_phone: response.phone_number,\n    response_action: response.response_action,\n    confidence: response.confidence,\n    original_message: response.message_content,\n    formatted_date: formattedDate,\n    formatted_time: formattedTime,\n    service_name: serviceName\n  }\n}];"
+      },
+      "id": "process-response-action",
+      "name": "Processar Ação da Resposta",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [880, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.should_update_appointment }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal"
+              }
+            }
+          ],
+          "combineOperation": "all"
+        },
+        "options": {}
+      },
+      "id": "check-should-update",
+      "name": "Verificar se Deve Atualizar",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1100, 0]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.appointment_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.new_status }}",
+            "client_confirmed": "={{ $json.response_action === 'confirm' ? true : false }}",
+            "client_response_at": "={{ new Date().toISOString() }}",
+            "client_response_message": "={{ $json.original_message }}",
+            "updated_at": "={{ new Date().toISOString() }}"
+          }
+        }
+      },
+      "id": "update-appointment",
+      "name": "Atualizar Agendamento",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1320, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "automation_logs",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "professional_id": "={{ $json.professional_id }}",
+            "appointment_id": "={{ $json.appointment_id }}",
+            "event_type": "whatsapp_response",
+            "status": "success",
+            "metadata": "={{ JSON.stringify({ phone: $json.client_phone, action: $json.response_action, confidence: $json.confidence, original_message: $json.original_message, new_status: $json.new_status }) }}",
+            "created_at": "={{ new Date().toISOString() }}"
+          }
+        }
+      },
+      "id": "log-response-action",
+      "name": "Registrar Log da Resposta",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1540, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "whatsapp_connection",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "professional_id",
+              "keyValue": "={{ $json.professional_id }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "connected"
+            }
+          ]
+        }
+      },
+      "id": "get-whatsapp-connection",
+      "name": "Buscar Conexão WhatsApp",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1760, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Buscar Conexão WhatsApp').first().json.evolution_api_url }}/message/sendText/{{ $('Buscar Conexão WhatsApp').first().json.instance_name }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Buscar Conexão WhatsApp').first().json.evolution_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Processar Ação da Resposta').first().json.client_phone, text: $('Processar Ação da Resposta').first().json.response_message }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "send-response-message",
+      "name": "Enviar Mensagem de Resposta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1980, 0]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Preparar resposta final\nconst processData = $('Processar Ação da Resposta').first().json;\nconst whatsappResponse = $input.first().json;\n\nconst response = {\n  success: true,\n  message: 'Resposta do cliente processada com sucesso',\n  data: {\n    appointment_id: processData.appointment_id,\n    professional_id: processData.professional_id,\n    client_phone: processData.client_phone,\n    response_action: processData.response_action,\n    confidence: processData.confidence,\n    new_status: processData.new_status,\n    updated_appointment: processData.should_update_appointment,\n    message_sent: true,\n    processed_at: new Date().toISOString(),\n    whatsapp_response: whatsappResponse\n  }\n};\n\nconsole.log('✅ Resposta do cliente processada com sucesso');\nconsole.log('📱 Ação:', processData.response_action);\nconsole.log('📋 Status do agendamento:', processData.new_status);\nconsole.log('📞 Telefone:', processData.client_phone);\n\nreturn [{\n  json: response\n}];"
+      },
+      "id": "final-response",
+      "name": "Resposta Final",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [2200, 0]
+    }
+  ],
+  "connections": {
+    "Webhook Resposta do Cliente": {
+      "main": [
+        [
+          {
+            "node": "Processar Mensagem Recebida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Mensagem Recebida": {
+      "main": [
+        [
+          {
+            "node": "Buscar Agendamentos do Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Agendamentos do Cliente": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Agendamentos Relevantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Agendamentos Relevantes": {
+      "main": [
+        [
+          {
+            "node": "Processar Ação da Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Ação da Resposta": {
+      "main": [
+        [
+          {
+            "node": "Verificar se Deve Atualizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar se Deve Atualizar": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar Log da Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Agendamento": {
+      "main": [
+        [
+          {
+            "node": "Registrar Log da Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Log da Resposta": {
+      "main": [
+        [
+          {
+            "node": "Buscar Conexão WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Conexão WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensagem de Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Mensagem de Resposta": {
+      "main": [
+        [
+          {
+            "node": "Resposta Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "whatsapp-agent-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": ["whatsapp", "automation", "agent", "response"]
+}

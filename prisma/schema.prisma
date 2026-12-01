@@ -1,0 +1,40 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  extensions = [pg_crypto, pg_net, pg_stat_statements]
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+model Professional {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id   String   @db.Uuid
+  name      String
+  slug      String   @unique
+  phone     String?
+  whatsapp_number String?
+  address   String?
+  bio       String?
+  avatar_url String?
+  plan      String   @default("free")
+  plan_expires_at DateTime?
+  monthly_bookings_count Int @default(0)
+  rating    Float?   @default(0)
+  review_count Int?   @default(0)
+  evolution_instance_id String?
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+  User      User     @relation(fields: [user_id], references: [id])
+}
+
+model User {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String        @unique
+  created_at   DateTime      @default(now())
+  updated_at   DateTime      @default(now())
+  professionals Professional[]
+}

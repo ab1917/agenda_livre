@@ -1,0 +1,29 @@
+[0;34m========================================[0m
+[0;34mSecurity Headers Validation[0m
+[0;34m========================================[0m
+Target: https://voceagenda.app
+Timestamp: 2026-02-22 17:33:10
+
+[0;34mFetching headers from https://voceagenda.app...[0m
+
+[0;34mChecking headers...[0m
+
+[0;31m❌[0m x-frame-options: DUPLICATED (appears 3 times)
+[0;32m✅[0m x-content-type-options: nosniff ✓
+[0;31m❌[0m x-xss-protection: DUPLICATED (appears 3 times)
+[0;31m❌[0m referrer-policy: DUPLICATED (appears 3 times)
+[0;31m❌[0m content-security-policy: DUPLICATED (appears 2 times)
+[0;31m❌[0m permissions-policy: DUPLICATED (appears 2 times)
+[0;32m✅[0m strict-transport-security: present and unique ✓
+[0;31m❌[0m Content-Security-Policy: contains 'unsafe-inline' AND 'unsafe-eval' (INSECURE)
+[0;31m❌[0m Access-Control-Allow-Origin: wildcard '*' (INSECURE)
+
+[0;34m========================================[0m
+[0;34mSummary[0m
+[0;34m========================================[0m
+[0;32mPassed:[0m   2
+[0;31mFailed:[0m   7
+[1;33mWarnings:[0m 0
+
+Score: 2/9 checks passed
+

@@ -1,0 +1,470 @@
+{
+  "name": "Create WhatsApp Instance - Evolution API v2.3.0",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "create-whatsapp-instance",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "webhook-create-instance",
+      "name": "Webhook Create Instance",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        0
+      ],
+      "webhookId": "create-whatsapp-instance",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8ztaUco9UJQkzsAV",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Validação dos dados de entrada\nconsole.log('📥 Dados recebidos:', JSON.stringify($json, null, 2));\n\n// Validações obrigatórias\nif (!$json.professional_id) {\n  throw new Error('❌ Campo professional_id é obrigatório');\n}\n\nif (!$json.instance_name) {\n  throw new Error('❌ Campo instance_name é obrigatório');\n}\n\n// Gerar nome da instância se não fornecido\nconst instanceName = $json.instance_name || `prof_${$json.professional_id.replace(/-/g, '_')}`;\n\nconsole.log('✅ Dados validados com sucesso');\nconsole.log('🏷️ Nome da instância:', instanceName);\n\nreturn [{\n  json: {\n    ...items[0].json,\n    instance_name: instanceName,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "validate-input-data",
+      "name": "Validate Input Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "professionals",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.professional_id }}"
+            }
+          ]
+        }
+      },
+      "id": "get-professional-data",
+      "name": "Get Professional Data",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-professional-exists",
+      "name": "Check Professional Exists",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "url": "https://evo.ab7digital.com.br/instance/create",
+        "authentication": "headerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Get Professional Data').first().json.evolution_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "jsonBody": "{{ JSON.stringify({\n  name: $json.instance_name,\n  type: \"whatsapp\"\n}) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "create-evolution-instance",
+      "name": "Create Evolution Instance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        0,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 201,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-instance-created",
+      "name": "Check Instance Created",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "url": "https://evo.ab7digital.com.br/webhook/register/{{ $('Validate Input Data').first().json.instance_name }}",
+        "authentication": "headerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Get Professional Data').first().json.evolution_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "jsonBody": "{{ JSON.stringify({\n  enabled: true,\n  url: \"https://agendalivre.com/api/evolution-api/connection-status/\" + $('Validate Input Data').item.json.instance_name,\n  webhookByEvents: false,\n  webhookBase64: false,\n  events: [\n    \"QRCODE_UPDATED\",\n    \"CONNECTION_UPDATE\",\n    \"MESSAGES_UPSERT\",\n    \"MESSAGES_UPDATE\",\n    \"MESSAGES_DELETE\",\n    \"SEND_MESSAGE\",\n    \"CONTACTS_UPSERT\",\n    \"CONTACTS_UPDATE\",\n    \"CHATS_UPSERT\",\n    \"CHATS_UPDATE\",\n    \"CHATS_DELETE\",\n    \"PRESENCE_UPDATE\"\n  ]\n}) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "register-webhook",
+      "name": "Register Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        400,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "whatsapp_connection",
+        "columns": {
+          "instance_name": "={{ $('Validate Input Data').item.json.instance_name }}",
+          "professional_id": "={{ $('Validate Input Data').item.json.professional_id }}",
+          "status": "qr_pending",
+          "qr_code": null,
+          "phone_number": null,
+          "webhook_url": "={{ \"https://agendalivre.com/api/evolution-api/connection-status/\" + $('Validate Input Data').item.json.instance_name }}",
+          "created_at": "={{ new Date().toISOString() }}",
+          "updated_at": "={{ new Date().toISOString() }}"
+        }
+      },
+      "id": "save-to-supabase",
+      "name": "Save to Supabase",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "professionals",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "equals",
+              "keyValue": "={{ $('Validate Input Data').item.json.professional_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "webhook": "={{ \"https://agendalivre.com/api/evolution-api/connection-status/\" + $('Validate Input Data').item.json.instance_name }}",
+          "updated_at": "={{ new Date().toISOString() }}"
+        }
+      },
+      "id": "update-professional-webhook",
+      "name": "Update Professional Webhook",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "DFuo6KK3sVt608G7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "success": true,
+          "message": "Instância WhatsApp criada com sucesso",
+          "instance_name": "={{ $('Validate Input Data').item.json.instance_name }}",
+          "professional_id": "={{ $('Validate Input Data').item.json.professional_id }}",
+          "webhook_url": "={{ \"https://agendalivre.com/api/evolution-api/connection-status/\" + $('Validate Input Data').item.json.instance_name }}",
+          "next_step": "Acesse o dashboard para escanear o QR Code",
+          "timestamp": "={{ new Date().toISOString() }}"
+        },
+        "options": {}
+      },
+      "id": "success-response",
+      "name": "Success Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "success": false,
+          "message": "Profissional não encontrado",
+          "professional_id": "={{ $('Validate Input Data').item.json.professional_id }}",
+          "timestamp": "={{ new Date().toISOString() }}"
+        },
+        "options": {},
+        "responseCode": 404
+      },
+      "id": "error-professional-not-found",
+      "name": "Error - Professional Not Found",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "success": false,
+          "message": "Erro ao criar instância na Evolution API",
+          "error": "={{ $json.error || 'Erro desconhecido' }}",
+          "status_code": "={{ $json.statusCode }}",
+          "timestamp": "={{ new Date().toISOString() }}"
+        },
+        "options": {},
+        "responseCode": 500
+      },
+      "id": "error-instance-creation",
+      "name": "Error - Instance Creation Failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        200,
+        200
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Create Instance": {
+      "main": [
+        [
+          {
+            "node": "Validate Input Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Input Data": {
+      "main": [
+        [
+          {
+            "node": "Get Professional Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Professional Data": {
+      "main": [
+        [
+          {
+            "node": "Check Professional Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Professional Exists": {
+      "main": [
+        [
+          {
+            "node": "Create Evolution Instance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error - Professional Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Evolution Instance": {
+      "main": [
+        [
+          {
+            "node": "Check Instance Created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Instance Created": {
+      "main": [
+        [
+          {
+            "node": "Register Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error - Instance Creation Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Webhook": {
+      "main": [
+        [
+          {
+            "node": "Save to Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Supabase": {
+      "main": [
+        [
+          {
+            "node": "Update Professional Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Professional Webhook": {
+      "main": [
+        [
+          {
+            "node": "Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "create-instance-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [
+    {
+      "name": "WhatsApp Instance Creation"
+    }
+  ]
+}

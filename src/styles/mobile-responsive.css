@@ -1,0 +1,275 @@
+/* Mobile-First Responsive Utilities */
+
+/* Touch Targets */
+.touch-target {
+  @apply min-h-[44px] min-w-[44px];
+}
+
+.touch-target-lg {
+  @apply min-h-[48px] min-w-[48px];
+}
+
+/* Scrollable Areas */
+.horizontal-scroll {
+  @apply overflow-x-auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.horizontal-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile-First Grid System */
+.mobile-grid {
+  @apply grid grid-cols-1 gap-4;
+}
+
+@screen sm {
+  .mobile-grid {
+    @apply grid-cols-2 gap-6;
+  }
+}
+
+@screen lg {
+  .mobile-grid {
+    @apply grid-cols-3;
+  }
+}
+
+/* Mobile-First Flex Utilities */
+.mobile-flex-col {
+  @apply flex flex-col space-y-4;
+}
+
+@screen sm {
+  .mobile-flex-col {
+    @apply flex-row space-y-0 space-x-4;
+  }
+}
+
+/* Mobile-First Text Sizing */
+.mobile-text-responsive {
+  @apply text-sm;
+}
+
+@screen sm {
+  .mobile-text-responsive {
+    @apply text-base;
+  }
+}
+
+@screen lg {
+  .mobile-text-responsive {
+    @apply text-lg;
+  }
+}
+
+/* Mobile-First Padding */
+.mobile-padding {
+  @apply p-4;
+}
+
+@screen sm {
+  .mobile-padding {
+    @apply p-6;
+  }
+}
+
+@screen lg {
+  .mobile-padding {
+    @apply p-8;
+  }
+}
+
+/* Mobile-First Spacing */
+.mobile-space-y {
+  @apply space-y-4;
+}
+
+@screen sm {
+  .mobile-space-y {
+    @apply space-y-6;
+  }
+}
+
+/* Mobile Card Layout */
+.mobile-card {
+  @apply bg-white rounded-lg border border-gray-200 p-4;
+}
+
+@screen sm {
+  .mobile-card {
+    @apply p-6;
+  }
+}
+
+/* Mobile Button Styles */
+.mobile-button {
+  @apply touch-target px-4 py-3 rounded-lg font-medium text-base;
+  @apply flex items-center justify-center space-x-2;
+  @apply transition-colors duration-200;
+  @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  touch-action: manipulation;
+}
+
+.mobile-button-sm {
+  @apply min-h-[36px] px-3 py-2 text-sm;
+}
+
+.mobile-button-lg {
+  @apply min-h-[52px] px-6 py-4 text-lg;
+}
+
+/* Mobile Form Elements */
+.mobile-input {
+  @apply w-full px-4 py-3 text-base border border-gray-300 rounded-lg;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+  font-size: 16px; /* Prevents zoom on iOS */
+}
+
+.mobile-textarea {
+  @apply mobile-input resize-none;
+  min-height: 120px;
+}
+
+/* Mobile Navigation */
+.mobile-nav-tabs {
+  @apply flex overflow-x-auto px-4;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mobile-nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-nav-tab {
+  @apply flex-shrink-0 flex flex-col items-center justify-center;
+  @apply px-4 py-3 min-w-[80px] text-xs font-medium;
+  @apply border-b-2 transition-colors touch-target;
+}
+
+/* Mobile Table Responsive */
+.mobile-table-container {
+  @apply bg-white rounded-lg border border-gray-200 overflow-hidden;
+}
+
+.mobile-table-card {
+  @apply p-4 space-y-2 border-b border-gray-200 last:border-b-0;
+}
+
+.mobile-table-row {
+  @apply flex justify-between items-start;
+}
+
+.mobile-table-label {
+  @apply text-sm font-medium text-gray-500 flex-shrink-0;
+}
+
+.mobile-table-value {
+  @apply text-sm text-gray-900 text-right ml-4;
+}
+
+/* Mobile QR Code */
+.mobile-qr-container {
+  @apply flex flex-col items-center space-y-4 p-4;
+}
+
+.mobile-qr-image {
+  @apply w-full max-w-xs mx-auto border border-gray-300 rounded-lg;
+  aspect-ratio: 1/1;
+}
+
+/* Mobile Stats Grid */
+.mobile-stats-grid {
+  @apply grid grid-cols-1 gap-4;
+}
+
+@screen sm {
+  .mobile-stats-grid {
+    @apply grid-cols-2 gap-6;
+  }
+}
+
+@screen lg {
+  .mobile-stats-grid {
+    @apply grid-cols-3;
+  }
+}
+
+.mobile-stats-card {
+  @apply mobile-card;
+}
+
+.mobile-stats-content {
+  @apply flex items-center space-x-3;
+}
+
+.mobile-stats-icon {
+  @apply p-2 rounded-lg flex-shrink-0;
+}
+
+.mobile-stats-text {
+  @apply min-w-0 flex-1;
+}
+
+/* Mobile Header - Removido para evitar conflitos */
+
+/* Mobile Loading States */
+.mobile-loading {
+  @apply flex items-center justify-center p-8;
+}
+
+.mobile-loading-spinner {
+  @apply w-6 h-6 animate-spin;
+}
+
+@screen sm {
+  .mobile-loading-spinner {
+    @apply w-8 h-8;
+  }
+}
+
+/* Mobile Empty States */
+.mobile-empty-state {
+  @apply text-center py-8;
+}
+
+.mobile-empty-icon {
+  @apply w-12 h-12 text-gray-400 mx-auto mb-3;
+}
+
+.mobile-empty-text {
+  @apply text-gray-500 text-sm;
+}
+
+@screen sm {
+  .mobile-empty-text {
+    @apply text-base;
+  }
+}
+
+/* Mobile Animations */
+@media (prefers-reduced-motion: reduce) {
+  .mobile-button,
+  .mobile-nav-tab,
+  .mobile-input {
+    transition: none;
+  }
+}
+
+/* Mobile Safe Areas */
+.mobile-safe-area {
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Mobile Viewport Units */
+.mobile-full-height {
+  min-height: 100vh;
+  min-height: 100dvh; /* Dynamic viewport height for mobile */
+}

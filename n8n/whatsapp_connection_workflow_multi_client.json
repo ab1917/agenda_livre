@@ -1,0 +1,1185 @@
+{
+  "name": "Processador principal do agente",
+  "nodes": [
+    {
+      "parameters": {
+        "functionCode": "// Função para criar nova instância WhatsApp - Integração com whatsappInstanceManager-fixed.js\nconsole.log('🆕 Iniciando criação de nova instância WhatsApp...');\n\nconst instanceName = $json.instanceName || `instance_${Date.now()}`;\nconst professionalData = $('Get Professional Data').item.json;\n\n// Configuração da Evolution API\nconst EVOLUTION_API_CONFIG = {\n  URL: professionalData.evolution_api_url || 'https://evo.ab7digital.com.br',\n  KEY: professionalData.evolution_api_key || 'evolution123',\n  N8N_WEBHOOK_URL: 'https://n8n.ab7digital.com.br/webhook/evolution-api-multi',\n  SUPABASE_URL: 'https://oujlbmfqsgwsxddgualz.supabase.co',\n  EVOLUTION_PROXY_URL: 'https://oujlbmfqsgwsxddgualz.supabase.co/functions/v1/evolution-proxy',\n  USE_DIRECT_ACCESS: true\n};\n\n// Função para fazer requisição HTTP\nasync function makeRequest(url, options = {}) {\n  try {\n    const response = await fetch(url, {\n      method: 'POST',\n      headers: {\n        'Content-Type': 'application/json',\n        'apikey': EVOLUTION_API_CONFIG.KEY,\n        'Accept': 'application/json',\n        'User-Agent': 'n8n-workflow/1.0',\n        ...options.headers\n      },\n      ...options\n    });\n    \n    const data = await response.json();\n    return { success: response.ok, data, status: response.status };\n  } catch (error) {\n    console.log('❌ Erro na requisição:', error.message);\n    return { success: false, error: error.message };\n  }\n}\n\n// Criar instância via acesso direto\nasync function createInstanceDirect() {\n  console.log('🎯 Criando instância via acesso direto');\n  \n  const instanceData = {\n    instanceName: instanceName,\n    token: EVOLUTION_API_CONFIG.KEY,\n    qrcode: true,\n    webhook: EVOLUTION_API_CONFIG.N8N_WEBHOOK_URL,\n    webhook_by_events: true,\n    events: [\n      'APPLICATION_STARTUP',\n      'QRCODE_UPDATED',\n      'CONNECTION_UPDATE',\n      'MESSAGES_UPSERT'\n    ]\n  };\n  \n  const url = `${EVOLUTION_API_CONFIG.URL}/instance/create`;\n  console.log(`🔗 Criando instância em: ${url}`);\n  \n  const result = await makeRequest(url, {\n    body: JSON.stringify(instanceData)\n  });\n  \n  if (result.success && result.data) {\n    console.log('✅ Instância criada via acesso direto');\n    return { success: true, data: result.data, method: 'direct' };\n  }\n  \n  return { success: false, method: 'direct', error: result.error };\n}\n\n// Criar instância via proxy Supabase\nasync function createInstanceProxy() {\n  console.log('🌐 Criando instância via proxy Supabase');\n  \n  const proxyData = {\n    action: 'createInstance',\n    instanceName: instanceName,\n    evolutionUrl: EVOLUTION_API_CONFIG.URL,\n    apiKey: EVOLUTION_API_CONFIG.KEY,\n    webhookUrl: EVOLUTION_API_CONFIG.N8N_WEBHOOK_URL\n  };\n  \n  const result = await makeRequest(EVOLUTION_API_CONFIG.EVOLUTION_PROXY_URL, {\n    body: JSON.stringify(proxyData),\n    headers: {\n      'Authorization': `Bearer ${EVOLUTION_API_CONFIG.KEY}`,\n      'x-evolution-key': EVOLUTION_API_CONFIG.KEY\n    }\n  });\n  \n  if (result.success && result.data) {\n    console.log('✅ Instância criada via proxy Supabase');\n    return { success: true, data: result.data, method: 'supabase-proxy' };\n  }\n  \n  return { success: false, method: 'supabase-proxy', error: result.error };\n}\n\n// Execução do sistema de fallback para criação\nasync function createInstanceWithFallback() {\n  const methods = [\n    { name: 'Acesso Direto', func: createInstanceDirect },\n    { name: 'Proxy Supabase', func: createInstanceProxy }\n  ];\n  \n  for (const method of methods) {\n    console.log(`🔄 Executando: ${method.name}`);\n    \n    try {\n      const result = await method.func();\n      \n      if (result.success) {\n        console.log(`✅ Sucesso com ${method.name}`);\n        return {\n          success: true,\n          data: result.data,\n          method: result.method,\n          instanceName: instanceName,\n          timestamp: new Date().toISOString()\n        };\n      }\n      \n      console.log(`❌ Falha com ${method.name}:`, result.error);\n    } catch (error) {\n      console.log(`💥 Erro em ${method.name}:`, error.message);\n    }\n  }\n  \n  console.log('❌ Todos os métodos falharam');\n  return {\n    success: false,\n    error: 'Todos os métodos de criação de instância falharam',\n    instanceName: instanceName,\n    timestamp: new Date().toISOString()\n  };\n}\n\n// Execução principal\nconst result = await createInstanceWithFallback();\n\nif (result.success) {\n  console.log('🎉 Instância criada com sucesso!');\n  return [{\n    json: {\n      success: true,\n      instanceName: result.instanceName,\n      method: result.method,\n      data: result.data,\n      timestamp: result.timestamp,\n      statusCode: 200\n    }\n  }];\n} else {\n  console.log('💔 Falha na criação da instância');\n  return [{\n    json: {\n      success: false,\n      error: result.error,\n      instanceName: result.instanceName,\n      timestamp: result.timestamp,\n      statusCode: 500\n    }\n  }];\n}"
+      },
+      "id": "6c251590-ad21-4808-9773-9675c8bd600c",
+      "name": "Create WhatsApp Instance with Fallback",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Função para deletar instância WhatsApp - Integração com whatsappInstanceManager-fixed.js\nconsole.log('🗑️ Iniciando deleção de instância WhatsApp...');\n\nconst instanceName = $json.instanceName;\nconst professionalData = $('Get Professional Data').item.json;\n\n// Configuração da Evolution API\nconst EVOLUTION_API_CONFIG = {\n  URL: professionalData.evolution_api_url || 'https://evo.ab7digital.com.br',\n  KEY: professionalData.evolution_api_key || 'evolution123',\n  N8N_WEBHOOK_URL: 'https://n8n.ab7digital.com.br/webhook/evolution-api-multi',\n  SUPABASE_URL: 'https://oujlbmfqsgwsxddgualz.supabase.co',\n  EVOLUTION_PROXY_URL: 'https://oujlbmfqsgwsxddgualz.supabase.co/functions/v1/evolution-proxy',\n  USE_DIRECT_ACCESS: true\n};\n\n// Função para fazer requisição HTTP\nasync function makeRequest(url, options = {}) {\n  try {\n    const response = await fetch(url, {\n      method: 'DELETE',\n      headers: {\n        'Content-Type': 'application/json',\n        'apikey': EVOLUTION_API_CONFIG.KEY,\n        'Accept': 'application/json',\n        'User-Agent': 'n8n-workflow/1.0',\n        ...options.headers\n      },\n      ...options\n    });\n    \n    const data = await response.json();\n    return { success: response.ok, data, status: response.status };\n  } catch (error) {\n    console.log('❌ Erro na requisição:', error.message);\n    return { success: false, error: error.message };\n  }\n}\n\n// Deletar instância via acesso direto\nasync function deleteInstanceDirect() {\n  console.log('🎯 Deletando instância via acesso direto');\n  \n  const url = `${EVOLUTION_API_CONFIG.URL}/instance/delete/${instanceName}`;\n  console.log(`🔗 Deletando instância em: ${url}`);\n  \n  const result = await makeRequest(url);\n  \n  if (result.success) {\n    console.log('✅ Instância deletada via acesso direto');\n    return { success: true, data: result.data, method: 'direct' };\n  }\n  \n  return { success: false, method: 'direct', error: result.error };\n}\n\n// Deletar instância via proxy Supabase\nasync function deleteInstanceProxy() {\n  console.log('🌐 Deletando instância via proxy Supabase');\n  \n  const proxyData = {\n    action: 'deleteInstance',\n    instanceName: instanceName,\n    evolutionUrl: EVOLUTION_API_CONFIG.URL,\n    apiKey: EVOLUTION_API_CONFIG.KEY\n  };\n  \n  const result = await makeRequest(EVOLUTION_API_CONFIG.EVOLUTION_PROXY_URL, {\n    method: 'POST',\n    body: JSON.stringify(proxyData),\n    headers: {\n      'Authorization': `Bearer ${EVOLUTION_API_CONFIG.KEY}`,\n      'x-evolution-key': EVOLUTION_API_CONFIG.KEY\n    }\n  });\n  \n  if (result.success) {\n    console.log('✅ Instância deletada via proxy Supabase');\n    return { success: true, data: result.data, method: 'supabase-proxy' };\n  }\n  \n  return { success: false, method: 'supabase-proxy', error: result.error };\n}\n\n// Execução do sistema de fallback para deleção\nasync function deleteInstanceWithFallback() {\n  const methods = [\n    { name: 'Acesso Direto', func: deleteInstanceDirect },\n    { name: 'Proxy Supabase', func: deleteInstanceProxy }\n  ];\n  \n  for (const method of methods) {\n    console.log(`🔄 Executando: ${method.name}`);\n    \n    try {\n      const result = await method.func();\n      \n      if (result.success) {\n        console.log(`✅ Sucesso com ${method.name}`);\n        return {\n          success: true,\n          data: result.data,\n          method: result.method,\n          instanceName: instanceName,\n          timestamp: new Date().toISOString()\n        };\n      }\n      \n      console.log(`❌ Falha com ${method.name}:`, result.error);\n    } catch (error) {\n      console.log(`💥 Erro em ${method.name}:`, error.message);\n    }\n  }\n  \n  console.log('❌ Todos os métodos falharam');\n  return {\n    success: false,\n    error: 'Todos os métodos de deleção de instância falharam',\n    instanceName: instanceName,\n    timestamp: new Date().toISOString()\n  };\n}\n\n// Execução principal\nconst result = await deleteInstanceWithFallback();\n\nif (result.success) {\n  console.log('🎉 Instância deletada com sucesso!');\n  return [{\n    json: {\n      success: true,\n      instanceName: result.instanceName,\n      method: result.method,\n      data: result.data,\n      timestamp: result.timestamp,\n      statusCode: 200\n    }\n  }];\n} else {\n  console.log('💔 Falha na deleção da instância');\n  return [{\n    json: {\n      success: false,\n      error: result.error,\n      instanceName: result.instanceName,\n      timestamp: result.timestamp,\n      statusCode: 500\n    }\n  }];\n}"
+      },
+      "id": "c4561966-9134-4051-a418-45ea4f3f5ed1",
+      "name": "Delete WhatsApp Instance with Fallback",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Função para atualizar instância WhatsApp - Integração com whatsappInstanceManager-fixed.js\nconsole.log('🔄 Iniciando atualização de instância WhatsApp...');\n\nconst instanceName = $json.instanceName;\nconst updateData = $json.updateData || {};\nconst professionalData = $('Get Professional Data').item.json;\n\n// Configuração da Evolution API\nconst EVOLUTION_API_CONFIG = {\n  URL: professionalData.evolution_api_url || 'https://evo.ab7digital.com.br',\n  KEY: professionalData.evolution_api_key || 'evolution123',\n  N8N_WEBHOOK_URL: 'https://n8n.ab7digital.com.br/webhook/evolution-api-multi',\n  SUPABASE_URL: 'https://oujlbmfqsgwsxddgualz.supabase.co',\n  EVOLUTION_PROXY_URL: 'https://oujlbmfqsgwsxddgualz.supabase.co/functions/v1/evolution-proxy',\n  USE_DIRECT_ACCESS: true\n};\n\n// Função para fazer requisição HTTP\nasync function makeRequest(url, options = {}) {\n  try {\n    const response = await fetch(url, {\n      method: options.method || 'PUT',\n      headers: {\n        'Content-Type': 'application/json',\n        'apikey': EVOLUTION_API_CONFIG.KEY,\n        'Accept': 'application/json',\n        'User-Agent': 'n8n-workflow/1.0',\n        ...options.headers\n      },\n      body: options.body ? JSON.stringify(options.body) : undefined,\n      ...options\n    });\n    \n    const data = await response.json();\n    return { success: response.ok, data, status: response.status };\n  } catch (error) {\n    console.log('❌ Erro na requisição:', error.message);\n    return { success: false, error: error.message };\n  }\n}\n\n// Atualizar instância via acesso direto\nasync function updateInstanceDirect() {\n  console.log('🎯 Atualizando instância via acesso direto');\n  \n  const url = `${EVOLUTION_API_CONFIG.URL}/instance/update/${instanceName}`;\n  console.log(`🔗 Atualizando instância em: ${url}`);\n  \n  const result = await makeRequest(url, {\n    method: 'PUT',\n    body: updateData\n  });\n  \n  if (result.success) {\n    console.log('✅ Instância atualizada via acesso direto');\n    return { success: true, data: result.data, method: 'direct' };\n  }\n  \n  return { success: false, method: 'direct', error: result.error };\n}\n\n// Atualizar instância via proxy Supabase\nasync function updateInstanceProxy() {\n  console.log('🌐 Atualizando instância via proxy Supabase');\n  \n  const proxyData = {\n    action: 'updateInstance',\n    instanceName: instanceName,\n    updateData: updateData,\n    evolutionUrl: EVOLUTION_API_CONFIG.URL,\n    apiKey: EVOLUTION_API_CONFIG.KEY\n  };\n  \n  const result = await makeRequest(EVOLUTION_API_CONFIG.EVOLUTION_PROXY_URL, {\n    method: 'POST',\n    body: proxyData,\n    headers: {\n      'Authorization': `Bearer ${EVOLUTION_API_CONFIG.KEY}`,\n      'x-evolution-key': EVOLUTION_API_CONFIG.KEY\n    }\n  });\n  \n  if (result.success) {\n    console.log('✅ Instância atualizada via proxy Supabase');\n    return { success: true, data: result.data, method: 'supabase-proxy' };\n  }\n  \n  return { success: false, method: 'supabase-proxy', error: result.error };\n}\n\n// Execução do sistema de fallback para atualização\nasync function updateInstanceWithFallback() {\n  const methods = [\n    { name: 'Acesso Direto', func: updateInstanceDirect },\n    { name: 'Proxy Supabase', func: updateInstanceProxy }\n  ];\n  \n  for (const method of methods) {\n    console.log(`🔄 Executando: ${method.name}`);\n    \n    try {\n      const result = await method.func();\n      \n      if (result.success) {\n        console.log(`✅ Sucesso com ${method.name}`);\n        return {\n          success: true,\n          data: result.data,\n          method: result.method,\n          instanceName: instanceName,\n          updateData: updateData,\n          timestamp: new Date().toISOString()\n        };\n      }\n      \n      console.log(`❌ Falha com ${method.name}:`, result.error);\n    } catch (error) {\n      console.log(`💥 Erro em ${method.name}:`, error.message);\n    }\n  }\n  \n  console.log('❌ Todos os métodos falharam');\n  return {\n    success: false,\n    error: 'Todos os métodos de atualização de instância falharam',\n    instanceName: instanceName,\n    updateData: updateData,\n    timestamp: new Date().toISOString()\n  };\n}\n\n// Execução principal\nconst result = await updateInstanceWithFallback();\n\nif (result.success) {\n  console.log('🎉 Instância atualizada com sucesso!');\n  return [{\n    json: {\n      success: true,\n      instanceName: result.instanceName,\n      method: result.method,\n      data: result.data,\n      updateData: result.updateData,\n      timestamp: result.timestamp,\n      statusCode: 200\n    }\n  }];\n} else {\n  console.log('💔 Falha na atualização da instância');\n  return [{\n    json: {\n      success: false,\n      error: result.error,\n      instanceName: result.instanceName,\n      updateData: result.updateData,\n      timestamp: result.timestamp,\n      statusCode: 500\n    }\n  }];\n}"
+      },
+      "id": "316eb983-389b-467c-bd89-8dceb3b53a1f",
+      "name": "Update WhatsApp Instance with Fallback",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evolution-api/connection-status/:instanceName",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "f888c094-62ce-4c47-9711-efce87759274",
+      "name": "Webhook Multi-Instance",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        360
+      ],
+      "webhookId": "evolution-api-multi",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vgxZkH6YEV1diBI3",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "console.log('Webhook recebido:', $json);\nreturn items;"
+      },
+      "id": "1bab6c66-f696-465d-b895-2cb07cfd3132",
+      "name": "Log Webhook Payload",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        80,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Validação robusta e flexível do payload do webhook Evolution API\nconsole.log('🔍 [WEBHOOK VALIDATOR] Iniciando validação do payload...');\nconsole.log('📨 Payload recebido:', JSON.stringify($json, null, 2));\n\n// Função para extrair dados de diferentes formatos de payload\nfunction extractPayloadData(payload) {\n  // Caso 1: Payload direto com event e data\n  if (payload.event && payload.data) {\n    console.log('✅ Formato padrão detectado: { event, data }');\n    return {\n      event: payload.event,\n      data: payload.data,\n      instanceName: payload.instance || payload.instanceName,\n      format: 'standard'\n    };\n  }\n  \n  // Caso 2: Payload aninhado (ex: { body: { event, data } })\n  if (payload.body && payload.body.event) {\n    console.log('✅ Formato aninhado detectado: { body: { event, data } }');\n    return {\n      event: payload.body.event,\n      data: payload.body.data,\n      instanceName: payload.body.instance || payload.body.instanceName,\n      format: 'nested'\n    };\n  }\n  \n  // Caso 3: Payload com estrutura diferente (ex: webhook direto)\n  if (payload.type || payload.eventType) {\n    const eventType = payload.type || payload.eventType;\n    console.log('✅ Formato alternativo detectado:', eventType);\n    return {\n      event: eventType,\n      data: payload.message || payload.content || payload.data || payload,\n      instanceName: payload.instance || payload.instanceName,\n      format: 'alternative'\n    };\n  }\n  \n  // Caso 4: Payload com chave específica da Evolution API\n  if (payload.key && payload.message) {\n    console.log('✅ Formato Evolution API detectado');\n    return {\n      event: 'messages.upsert',\n      data: payload,\n      instanceName: payload.instance || payload.key.remoteJid?.split('@')[0],\n      format: 'evolution-direct'\n    };\n  }\n  \n  // Caso 5: Tentar extrair de headers ou query params\n  const headers = $node['Webhook Multi-Instance'].json.headers || {};\n  const query = $node['Webhook Multi-Instance'].json.query || {};\n  \n  if (headers['x-evolution-event'] || query.event) {\n    console.log('✅ Evento encontrado nos headers/query');\n    return {\n      event: headers['x-evolution-event'] || query.event,\n      data: payload,\n      instanceName: headers['x-instance-name'] || query.instance || 'unknown',\n      format: 'headers'\n    };\n  }\n  \n  // Caso 6: Fallback - assumir que é uma mensagem\n  console.log('⚠️ Formato não reconhecido, aplicando fallback');\n  return {\n    event: 'unknown_message',\n    data: payload,\n    instanceName: 'unknown',\n    format: 'fallback'\n  };\n}\n\n// Função para normalizar dados\nfunction normalizeData(data) {\n  if (typeof data === 'string') {\n    try {\n      return JSON.parse(data);\n    } catch (e) {\n      console.log('⚠️ Dados não são JSON válido, mantendo como string');\n      return data;\n    }\n  }\n  return data;\n}\n\n// Extrair dados do payload\nconst extractedData = extractPayloadData($json);\nconst normalizedData = normalizeData(extractedData.data);\n\n// Log dos dados extraídos\nconsole.log('📋 Dados extraídos:');\nconsole.log('  - Evento:', extractedData.event);\nconsole.log('  - Instância:', extractedData.instanceName);\nconsole.log('  - Formato:', extractedData.format);\nconsole.log('  - Dados válidos:', !!normalizedData);\n\n// Validações específicas por tipo de evento\nconst eventValidations = {\n  'messages.upsert': (data) => {\n    if (!data.key || !data.message) {\n      console.log('⚠️ Mensagem sem chave ou conteúdo, mas continuando...');\n    }\n    return true;\n  },\n  \n  'connection.update': (data) => {\n    console.log('🔗 Evento de conexão detectado');\n    return true;\n  },\n  \n  'CONNECTION_UPDATE': (data) => {\n    console.log('🔗 Evento de conexão (formato alternativo) detectado');\n    return true;\n  },\n  \n  'qrcode.updated': (data) => {\n    console.log('📱 QR Code atualizado');\n    return true;\n  },\n  \n  'unknown_message': (data) => {\n    console.log('❓ Evento desconhecido, mas processando...');\n    return true;\n  }\n};\n\n// Executar validação específica\nconst validator = eventValidations[extractedData.event] || (() => true);\nconst isValid = validator(normalizedData);\n\nif (!isValid) {\n  console.log('❌ Validação específica falhou');\n  throw new Error(`Validação falhou para evento: ${extractedData.event}`);\n}\n\n// Preparar saída normalizada\nconst output = {\n  event: extractedData.event,\n  data: normalizedData,\n  instanceName: extractedData.instanceName || 'unknown',\n  format: extractedData.format,\n  timestamp: new Date().toISOString(),\n  originalPayload: $json, // Manter payload original para debug\n  validation: {\n    success: true,\n    method: 'flexible_extraction',\n    warnings: []\n  }\n};\n\n// Adicionar avisos se necessário\nif (extractedData.format === 'fallback') {\n  output.validation.warnings.push('Formato de payload não reconhecido, usando fallback');\n}\n\nif (extractedData.instanceName === 'unknown') {\n  output.validation.warnings.push('Nome da instância não identificado');\n}\n\n// Log final\nconsole.log('✅ Validação concluída com sucesso!');\nconsole.log('📤 Saída normalizada:', {\n  event: output.event,\n  instanceName: output.instanceName,\n  format: output.format,\n  warnings: output.validation.warnings.length\n});\n\nif (output.validation.warnings.length > 0) {\n  console.log('⚠️ Avisos:', output.validation.warnings);\n}\n\n// Retornar dados validados e normalizados\nreturn [{ json: output }];"
+      },
+      "id": "727f52db-7cf1-476b-b33d-318e2184090b",
+      "name": "Validar Payload do Webhook",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        260,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "instanceName",
+              "value": "={{ $node['Webhook Multi-Instance'].json.instanceName || $node['Webhook Multi-Instance'].context.instanceName || $json.instanceName || 'unknown' }}"
+            },
+            {
+              "name": "event",
+              "value": "={{ $json.event }}"
+            },
+            {
+              "name": "data",
+              "value": "={{ JSON.stringify($json.data) }}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "03b9e432-ccfc-4c04-aff7-74e2cb781a9c",
+      "name": "Extract Instance Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        440,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "whatsapp_connection",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "7773ab6e-83ca-4637-a358-c1f425cf9cd2",
+      "name": "Get Professional Data",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        640,
+        360
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "operation": "contains",
+              "value2": "qrcode"
+            },
+            {
+              "operation": "contains",
+              "value2": "CONNECTION_UPDATE"
+            },
+            {
+              "operation": "equal",
+              "value2": "delete_instance"
+            },
+            {
+              "operation": "contains",
+              "value2": "status.instance"
+            },
+            {
+              "operation": "contains",
+              "value2": "messages.upsert"
+            }
+          ]
+        }
+      },
+      "id": "05a920a3-6a23-4403-857c-c062f725f41c",
+      "name": "Switch Event Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        860,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Tratamento melhorado para eventos desconhecidos\nconsole.log('🔍 Evento desconhecido recebido:', $json.event);\nconsole.log('📄 Payload completo:', JSON.stringify($json, null, 2));\n\n// Lista de eventos conhecidos para referência\nconst eventosConhecidos = [\n  'qrcode.updated',\n  'connection.update', \n  'CONNECTION_UPDATE',\n  'delete_instance',\n  'status.instance',\n  'messages.upsert',\n  'application.startup'\n];\n\nconsole.log('📋 Eventos conhecidos:', eventosConhecidos);\nconsole.log('❓ Evento recebido não está na lista de eventos conhecidos');\n\n// Retorna resposta informativa\nreturn [{ \n  json: { \n    success: false, \n    message: `Evento desconhecido: ${$json.event}`,\n    event: $json.event,\n    timestamp: new Date().toISOString(),\n    suggestion: 'Verifique se este é um novo tipo de evento da Evolution API que precisa ser adicionado ao workflow'\n  } \n}];"
+      },
+      "id": "7c9f79d9-9bb0-44f4-8485-902998dc8bda",
+      "name": "Handle Unknown Event",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Get Professional Data').first().json.evolution_api_url || 'https://evolution-api.ab7digital.com.br' }}/instance/connectionState/{{ $json.instanceName }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "evolutionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Get Professional Data').item.json.evolution_api_key }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "6512fa77-89e9-4f58-8c2c-ec5099186009",
+      "name": "Validate Instance Exists",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        920,
+        60
+      ],
+      "credentials": {
+        "evolutionApi": {
+          "id": "WNT0x7Xdd9DnjGtk",
+          "name": "Evolution account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e53afc21-bd79-443e-89f8-1199c15d36e9",
+      "name": "Check Instance Response",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Sistema de fallback para obtenção do QR Code - Integração com whatsappInstanceManager-fixed.js\nconsole.log('🔄 Iniciando obtenção de QR Code com sistema de fallback...');\n\nconst instanceName = $json.instanceName;\nconst professionalData = $('Get Professional Data').item.json;\n\n// Configuração da Evolution API\nconst EVOLUTION_API_CONFIG = {\n  URL: professionalData.evolution_api_url || 'https://evo.ab7digital.com.br',\n  KEY: professionalData.evolution_api_key || 'evolution123',\n  N8N_WEBHOOK_URL: 'https://n8n.agendalivre.com/webhook/evolution-api-multi',\n  SUPABASE_URL: 'https://oujlbmfqsgwsxddgualz.supabase.co',\n  EVOLUTION_PROXY_URL: 'https://oujlbmfqsgwsxddgualz.supabase.co/functions/v1/evolution-proxy',\n  USE_DIRECT_ACCESS: true\n};\n\n// Função para fazer requisição HTTP\nasync function makeRequest(url, options = {}) {\n  try {\n    const response = await fetch(url, {\n      method: 'GET',\n      headers: {\n        'Content-Type': 'application/json',\n        'apikey': EVOLUTION_API_CONFIG.KEY,\n        'Accept': 'application/json',\n        'User-Agent': 'n8n-workflow/1.0',\n        ...options.headers\n      },\n      ...options\n    });\n    \n    const data = await response.json();\n    return { success: response.ok, data, status: response.status };\n  } catch (error) {\n    console.log('❌ Erro na requisição:', error.message);\n    return { success: false, error: error.message };\n  }\n}\n\n// Método 1: Acesso direto à Evolution API\nasync function tryDirectAccess() {\n  console.log('🎯 Tentativa 1: Acesso direto à Evolution API');\n  \n  const endpoints = [\n    `/instance/qrcode/${instanceName}`,\n    `/instance/connect/${instanceName}`,\n    `/instance/qr/${instanceName}`\n  ];\n  \n  for (const endpoint of endpoints) {\n    const url = `${EVOLUTION_API_CONFIG.URL}${endpoint}`;\n    console.log(`🔗 Testando endpoint: ${url}`);\n    \n    const result = await makeRequest(url);\n    \n    if (result.success && result.data) {\n      const qrCode = result.data.qrcode || result.data.base64 || result.data.qr;\n      if (qrCode) {\n        console.log('✅ QR Code obtido via acesso direto');\n        return { success: true, qrcode: qrCode, method: 'direct', endpoint };\n      }\n    }\n  }\n  \n  return { success: false, method: 'direct' };\n}\n\n// Método 2: Proxy Supabase Edge Function\nasync function trySupabaseProxy() {\n  console.log('🌐 Tentativa 2: Proxy Supabase Edge Function');\n  \n  const proxyData = {\n    action: 'getQRCode',\n    instanceName: instanceName,\n    evolutionUrl: EVOLUTION_API_CONFIG.URL,\n    apiKey: EVOLUTION_API_CONFIG.KEY\n  };\n  \n  const result = await makeRequest(EVOLUTION_API_CONFIG.EVOLUTION_PROXY_URL, {\n    method: 'POST',\n    body: JSON.stringify(proxyData),\n    headers: {\n      'Authorization': `Bearer ${EVOLUTION_API_CONFIG.KEY}`,\n      'x-evolution-key': EVOLUTION_API_CONFIG.KEY\n    }\n  });\n  \n  if (result.success && result.data) {\n    const qrCode = result.data.qrcode || result.data.base64 || result.data.qr;\n    if (qrCode) {\n      console.log('✅ QR Code obtido via proxy Supabase');\n      return { success: true, qrcode: qrCode, method: 'supabase-proxy' };\n    }\n  }\n  \n  return { success: false, method: 'supabase-proxy' };\n}\n\n// Método 3: Webhook n8n (fallback final)\nasync function tryN8nWebhook() {\n  console.log('🔗 Tentativa 3: Webhook n8n (fallback final)');\n  \n  const webhookData = {\n    action: 'generateQR',\n    instanceName: instanceName,\n    timestamp: new Date().toISOString()\n  };\n  \n  const result = await makeRequest(EVOLUTION_API_CONFIG.N8N_WEBHOOK_URL, {\n    method: 'POST',\n    body: JSON.stringify(webhookData),\n    headers: {\n      'x-n8n-webhook': 'evolution-api-qr'\n    }\n  });\n  \n  if (result.success && result.data) {\n    const qrCode = result.data.qrcode || result.data.base64 || result.data.qr;\n    if (qrCode) {\n      console.log('✅ QR Code obtido via webhook n8n');\n      return { success: true, qrcode: qrCode, method: 'n8n-webhook' };\n    }\n  }\n  \n  return { success: false, method: 'n8n-webhook' };\n}\n\n// Execução do sistema de fallback\nasync function getQRCodeWithFallback() {\n  const methods = [\n    { name: 'Acesso Direto', func: tryDirectAccess },\n    { name: 'Proxy Supabase', func: trySupabaseProxy },\n    { name: 'Webhook n8n', func: tryN8nWebhook }\n  ];\n  \n  for (const method of methods) {\n    console.log(`🔄 Executando: ${method.name}`);\n    \n    try {\n      const result = await method.func();\n      \n      if (result.success) {\n        console.log(`✅ Sucesso com ${method.name}`);\n        return {\n          success: true,\n          qrcode: result.qrcode,\n          method: result.method,\n          endpoint: result.endpoint,\n          timestamp: new Date().toISOString()\n        };\n      }\n      \n      console.log(`❌ Falha com ${method.name}`);\n    } catch (error) {\n      console.log(`💥 Erro em ${method.name}:`, error.message);\n    }\n  }\n  \n  console.log('❌ Todos os métodos falharam');\n  return {\n    success: false,\n    error: 'Todos os métodos de obtenção do QR Code falharam',\n    timestamp: new Date().toISOString()\n  };\n}\n\n// Execução principal\nconst result = await getQRCodeWithFallback();\n\nif (result.success) {\n  console.log('🎉 QR Code obtido com sucesso!');\n  return [{\n    json: {\n      qrcode: result.qrcode,\n      base64: result.qrcode,\n      method: result.method,\n      endpoint: result.endpoint,\n      instanceName: instanceName,\n      timestamp: result.timestamp,\n      statusCode: 200\n    }\n  }];\n} else {\n  console.log('💔 Falha na obtenção do QR Code');\n  return [{\n    json: {\n      error: result.error,\n      instanceName: instanceName,\n      timestamp: result.timestamp,\n      statusCode: 500\n    }\n  }];\n}"
+      },
+      "id": "9f8dd925-08c4-4a0d-abb7-e57f3c297ff9",
+      "name": "Get QR Code with Fallback System",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.qrcode || $json.base64 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8b6dbc8c-ba63-4cd6-b9ab-30073e8f1c24",
+      "name": "Check QR Code Response",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.imgbb.com/1/upload",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "imgbbApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "b1560a59d75e3e954bd50d7fc345d309"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "image",
+              "value": "={{ $json.qrcode ? $json.qrcode.replace(/^data:image/png;base64,/, '') : $json.base64 }}"
+            },
+            {
+              "name": "name",
+              "value": "qr-{{ $('Extract Instance Data').item.json.instanceName }}-{{ new Date().getTime() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "90b832a1-f0f2-4469-b41f-ec959751625b",
+      "name": "Upload QR to ImgBB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1640,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "equals",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "ef614f6a-e233-4cde-83f3-a0e008ae7496",
+      "name": "Clean Orphan Instance",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        340
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "eq",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "830ac687-fcaf-4036-b839-cd5cd43e2af5",
+      "name": "Update QR in Supabase",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        100
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@agendalivre.com",
+        "toEmail": "={{ $('Get Professional Data').item.json.email }}",
+        "subject": "QR Code WhatsApp - Agenda Livre",
+        "emailFormat": "html",
+        "options": {
+          "attachments": "qrCodeAttachment"
+        }
+      },
+      "id": "30a4dc49-3436-4d1b-b9e1-2bce123c8fc4",
+      "name": "Send QR Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        120
+      ],
+      "webhookId": "04e8d674-0699-4c39-838d-20b0fa425d4d",
+      "credentials": {
+        "smtp": {
+          "id": "omKLYeQ0TLpCug7S",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.event }}",
+              "value2": "CONNECTION_UPDATE"
+            }
+          ]
+        }
+      },
+      "id": "54a0f6e0-cd60-4f17-966e-81b0b8174f78",
+      "name": "Check Connection Event",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ (() => { try { const d = typeof $json.data === 'string' ? JSON.parse($json.data) : $json.data; return d && d.state ? d.state : ''; } catch(e) { return ''; } })() }}",
+              "value2": "open"
+            }
+          ]
+        }
+      },
+      "id": "a2aaec06-33eb-439d-86c3-4a6263f5cefe",
+      "name": "Check Connection State",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "eq",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "d21ef5ce-c3b8-4c36-87b4-0f26ac5f751f",
+      "name": "Update Connection Success",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@agendalivre.app",
+        "toEmail": "={{ $node['Get Professional Data'].json[0].professional_email || $env.ADMIN_EMAIL }}",
+        "subject": "WhatsApp Conectado com Sucesso - {{ $node['Get Professional Data'].json[0].professional_name }}",
+        "text": "Parabéns {{ $node['Get Professional Data'].json[0].professional_name }}!\n\nSeu WhatsApp foi conectado com sucesso à plataforma Agenda Livre.\n\nNúmero conectado: {{ JSON.parse($json.data).instance.owner }}\nInstância: {{ $json.instanceName }}\nData/Hora: {{ $json.timestamp }}\n\nAgora você pode receber lembretes automáticos e gerenciar suas consultas via WhatsApp.\n\nEquipe Agenda Livre",
+        "options": {}
+      },
+      "id": "c028033c-89a4-4fde-97a5-8e3d4979de62",
+      "name": "Send Success Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        140
+      ],
+      "webhookId": "e240f4b7-9533-405e-9151-e04ba519ad07",
+      "credentials": {
+        "smtp": {
+          "id": "omKLYeQ0TLpCug7S",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@agendalivre.app",
+        "toEmail": "{{ $env.ADMIN_EMAIL }}",
+        "subject": "WhatsApp Desconectado - {{ $node['Get Professional Data'].json[0].professional_name }}",
+        "text": "Atenção!\n\nO WhatsApp do profissional {{ $node['Get Professional Data'].json[0].professional_name }} foi desconectado.\n\nInstância: {{ $json.instanceName }}\nData/Hora: {{ $json.timestamp }}\n\nVerifique se é necessário tomar alguma ação.\n\nSistema Agenda Livre",
+        "options": {}
+      },
+      "id": "4a5994fd-5e77-4990-82bc-c3485158596a",
+      "name": "Send Disconnect Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        540
+      ],
+      "webhookId": "32a05717-f1d6-4648-86e2-f338b3ea74d8",
+      "credentials": {
+        "smtp": {
+          "id": "omKLYeQ0TLpCug7S",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "eq",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "ec09c76c-f2ca-4104-8eae-8dd333f0b9cd",
+      "name": "Update Connection Failed",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        540
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "automation_logs"
+      },
+      "id": "b89d6c47-26bf-43b5-947f-1fc0c7873fa7",
+      "name": "Log Automation Event",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2620,
+        360
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "whatsapp_connection",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "condition": "eq",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "90b20e0b-8e8b-4b98-ad84-bb135d9a4ba1",
+      "name": "Delete Instance from Supabase",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        820
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": {
+          "success": true,
+          "message": "Event processed successfully",
+          "instanceName": "={{ $json.instanceName }}",
+          "event": "={{ $json.event }}",
+          "timestamp": "={{ $json.timestamp }}"
+        },
+        "options": {}
+      },
+      "id": "4e142dd3-f3ec-406e-a9b3-71e79c1bdfb4",
+      "name": "Final Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $json.instanceName }}",
+        "remoteJid": "={{ $node['Get Professional Data'].json[0].whatsapp }}",
+        "messageText": "Olá, sua conexão WhatsApp está ativa!",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        300
+      ],
+      "id": "022d6524-f024-451e-85ff-5feefcabb824",
+      "name": "Evolution API",
+      "credentials": {
+        "evolutionApi": {
+          "id": "WNT0x7Xdd9DnjGtk",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete-instance",
+        "instanceName": "={{ $json.instanceName }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        820
+      ],
+      "id": "efd5a759-ad78-4031-9697-783503f92028",
+      "name": "Evolution API1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "WNT0x7Xdd9DnjGtk",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Get Professional Data').item.json.evolution_api_url || 'https://evo.ab7digital.com.br' }}/webhook/register/{{$json.instanceName}}",
+        "authentication": "headerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Get Professional Data').item.json.evolution_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "abc50ab2-1cc3-4130-ab7c-cc8558b0714c",
+      "name": "Register Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1980,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Get Professional Data').item.json.evolution_api_url || 'https://evo.ab7digital.com.br' }}/instance/fetchInstances",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Get Professional Data').item.json.evolution_api_key || 'ODRlMTk3Y2YtY2VmMS00NzczLWFkYTAtODljM2ZmMDIxZTRj' }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "81dfc433-15fd-4b45-8470-dd31c540cebf",
+      "name": "Fetch Evolution Instances",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Processar lista de instâncias da Evolution API\nconsole.log('📋 Processando lista de instâncias...');\n\nconst response = $json;\nconsole.log('Resposta da API:', JSON.stringify(response, null, 2));\n\n// Verificar se a resposta contém dados\nif (!response) {\n  console.log('❌ Resposta vazia da API');\n  return [{\n    json: {\n      success: false,\n      error: 'Resposta vazia da Evolution API',\n      instances: [],\n      total: 0\n    }\n  }];\n}\n\n// Extrair instâncias (pode estar em response.data ou diretamente em response)\nlet instances = [];\nif (Array.isArray(response)) {\n  instances = response;\n} else if (response.data && Array.isArray(response.data)) {\n  instances = response.data;\n} else if (response.instances && Array.isArray(response.instances)) {\n  instances = response.instances;\n} else {\n  console.log('⚠️ Formato de resposta não reconhecido, tentando extrair dados...');\n  // Tentar encontrar array de instâncias em qualquer propriedade\n  for (const key in response) {\n    if (Array.isArray(response[key])) {\n      instances = response[key];\n      break;\n    }\n  }\n}\n\nconsole.log(`✅ Encontradas ${instances.length} instâncias`);\n\n// Processar cada instância\nconst processedInstances = instances.map((instance, index) => {\n  const instanceData = {\n    instanceName: instance.instanceName || instance.name || instance.instance || `instance_${index}`,\n    status: instance.status || instance.state || 'unknown',\n    connectionStatus: instance.connectionStatus || instance.connection || 'disconnected',\n    qrcode: instance.qrcode || null,\n    webhook: instance.webhook || null,\n    events: instance.events || [],\n    created: instance.created || instance.createdAt || null,\n    updated: instance.updated || instance.updatedAt || new Date().toISOString(),\n    rawData: instance\n  };\n  \n  console.log(`📱 Instância ${instanceData.instanceName}: ${instanceData.status}`);\n  return instanceData;\n});\n\nreturn [{\n  json: {\n    success: true,\n    instances: processedInstances,\n    total: processedInstances.length,\n    timestamp: new Date().toISOString(),\n    rawResponse: response\n  }\n}];"
+      },
+      "id": "c0f3bb6d-fb10-43d0-8eb3-219109d088e9",
+      "name": "Process Instances List",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Buscar instância específica na lista\nconsole.log('🔍 Buscando instância específica...');\n\nconst instancesList = $('Process Instances List').item.json;\nconst targetInstanceName = $json.instanceName;\n\nif (!instancesList.success) {\n  throw new Error('❌ Falha ao obter lista de instâncias: ' + instancesList.error);\n}\n\nif (!targetInstanceName) {\n  throw new Error('❌ Nome da instância não fornecido');\n}\n\nconsole.log(`🎯 Procurando por instância: ${targetInstanceName}`);\nconsole.log(`📋 Total de instâncias disponíveis: ${instancesList.total}`);\n\n// Buscar a instância específica\nconst foundInstance = instancesList.instances.find(instance => \n  instance.instanceName === targetInstanceName ||\n  instance.instanceName.toLowerCase() === targetInstanceName.toLowerCase()\n);\n\nif (!foundInstance) {\n  console.log('❌ Instância não encontrada');\n  console.log('📋 Instâncias disponíveis:', instancesList.instances.map(i => i.instanceName));\n  \n  return [{\n    json: {\n      success: false,\n      error: `Instância '${targetInstanceName}' não encontrada`,\n      availableInstances: instancesList.instances.map(i => i.instanceName),\n      total: instancesList.total\n    }\n  }];\n}\n\nconsole.log('✅ Instância encontrada!');\nconsole.log('📱 Nome:', foundInstance.instanceName);\nconsole.log('🔗 Status:', foundInstance.status);\nconsole.log('📡 Conexão:', foundInstance.connectionStatus);\n\nreturn [{\n  json: {\n    success: true,\n    instance: foundInstance,\n    searchedFor: targetInstanceName,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "e6c6b878-469c-4bdc-baf2-5bb46209d0dd",
+      "name": "Find Specific Instance",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1220,
+        540
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Multi-Instance": {
+      "main": [
+        [
+          {
+            "node": "Log Webhook Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Webhook Payload": {
+      "main": [
+        [
+          {
+            "node": "Validar Payload do Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Payload do Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Instance Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Instance Data": {
+      "main": [
+        [
+          {
+            "node": "Get Professional Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Professional Data": {
+      "main": [
+        [
+          {
+            "node": "Switch Event Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Event Type": {
+      "main": [
+        [
+          {
+            "node": "Validate Instance Exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Connection Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete Instance from Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Unknown Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Instance Exists": {
+      "main": [
+        [
+          {
+            "node": "Check Instance Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Instance Response": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Clean Orphan Instance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check QR Code Response": {
+      "main": [
+        [
+          {
+            "node": "Upload QR to ImgBB",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clean Orphan Instance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload QR to ImgBB": {
+      "main": [
+        [
+          {
+            "node": "Update QR in Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update QR in Supabase": {
+      "main": [
+        [
+          {
+            "node": "Send QR Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Orphan Instance": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send QR Email": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Connection Event": {
+      "main": [
+        [
+          {
+            "node": "Check Connection State",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Connection State": {
+      "main": [
+        [
+          {
+            "node": "Update Connection Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Connection Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Connection Failed": {
+      "main": [
+        [
+          {
+            "node": "Send Disconnect Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Success Email": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Disconnect Email": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Automation Event": {
+      "main": [
+        [
+          {
+            "node": "Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Instance from Supabase": {
+      "main": [
+        [
+          {
+            "node": "Evolution API1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Connection Success": {
+      "main": [
+        [
+          {
+            "node": "Evolution API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evolution API1": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send Success Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get QR Code with Fallback System": {
+      "main": [
+        [
+          {
+            "node": "Check QR Code Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create WhatsApp Instance with Fallback": {
+      "main": [
+        [
+          {
+            "node": "Get QR Code with Fallback System",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete WhatsApp Instance with Fallback": {
+      "main": [
+        [
+          {
+            "node": "Delete Instance from Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update WhatsApp Instance with Fallback": {
+      "main": [
+        [
+          {
+            "node": "Log Automation Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Evolution Instances": {
+      "main": [
+        [
+          {
+            "node": "Process Instances List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Instances List": {
+      "main": [
+        [
+          {
+            "node": "Find Specific Instance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3450b7e3-b719-4781-83f7-cb46fa914453",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e1f3f87e8450f21b68b3b123663e21bdb3af682ccf3c26d0737884c87181fd49"
+  },
+  "id": "SOqTGBmxMzAJamsa",
+  "tags": []
+}

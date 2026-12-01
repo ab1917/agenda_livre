@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Toggle State - Você Agenda</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        .warning { background-color: #fff3cd; color: #856404; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover { background-color: #0056b3; }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+            margin: 10px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .state-display {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .log {
+            background-color: #000;
+            color: #00ff00;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Debug Toggle State - Você Agenda</h1>
+        <p>Teste de sincronização do estado do toggle de lembretes</p>
+        
+        <div id="status" class="status info">Inicializando...</div>
+        
+        <div class="state-display">
+            <h3>Estado Atual:</h3>
+            <div id="currentState">Carregando...</div>
+        </div>
+        
+        <div>
+            <h3>Controle de Toggle:</h3>
+            <label class="toggle-switch">
+                <input type="checkbox" id="toggleSwitch">
+                <span class="slider"></span>
+            </label>
+            <span id="toggleLabel">Desativado</span>
+        </div>
+        
+        <div>
+            <button onclick="loadSettings()">🔄 Recarregar Configurações</button>
+            <button onclick="testToggle(true)">✅ Ativar</button>
+            <button onclick="testToggle(false)">❌ Desativar</button>
+            <button onclick="clearLog()">🗑️ Limpar Log</button>
+        </div>
+        
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        // Configuração do Supabase
+        const SUPABASE_URL = 'https://nrjdqhqjqxqxqxqxqxqx.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...';
+        
+        // Estado global
+        let currentSettings = null;
+        let isLoading = false;
+        
+        // Função de log
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('log');
+            const color = {
+                'info': '#00ff00',
+                'error': '#ff0000',
+                'warning': '#ffff00',
+                'success': '#00ff00'
+            }[type] || '#00ff00';
+            
+            logElement.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+        
+        // Atualizar UI
+        function updateUI() {
+            const statusEl = document.getElementById('status');
+            const stateEl = document.getElementById('currentState');
+            const toggleEl = document.getElementById('toggleSwitch');
+            const labelEl = document.getElementById('toggleLabel');
+            
+            if (isLoading) {
+                statusEl.className = 'status warning';
+                statusEl.textContent = 'Carregando...';
+                return;
+            }
+            
+            if (currentSettings) {
+                statusEl.className = 'status success';
+                statusEl.textContent = 'Configurações carregadas com sucesso';
+                
+                stateEl.innerHTML = `
+                    <strong>ID:</strong> ${currentSettings.id}<br>
+                    <strong>Profissional:</strong> ${currentSettings.professional_id}<br>
+                    <strong>Ativo:</strong> ${currentSettings.is_active ? '✅ Sim' : '❌ Não'}<br>
+                    <strong>Última atualização:</strong> ${new Date(currentSettings.updated_at).toLocaleString()}
+                `;
+                
+                toggleEl.checked = currentSettings.is_active;
+                labelEl.textContent = currentSettings.is_active ? 'Ativado' : 'Desativado';
+                
+                log(`Estado atualizado: ${currentSettings.is_active ? 'ATIVO' : 'INATIVO'}`, 'success');
+            } else {
+                statusEl.className = 'status error';
+                statusEl.textContent = 'Erro ao carregar configurações';
+                stateEl.textContent = 'Nenhuma configuração encontrada';
+            }
+        }
+        
+        // Simular chamada para Supabase
+        async function loadSettings() {
+            isLoading = true;
+            updateUI();
+            log('Carregando configurações...', 'info');
+            
+            try {
+                // Simular delay de rede
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                // Simular dados do Supabase
+                currentSettings = {
+                    id: 'test-id-123',
+                    professional_id: 'SafertyBr79',
+                    is_active: Math.random() > 0.5, // Estado aleatório para teste
+                    reminder_times: [1440, 120, 30],
+                    notification_channels: ['whatsapp', 'email'],
+                    updated_at: new Date().toISOString()
+                };
+                
+                log('Configurações carregadas do Supabase (simulado)', 'success');
+            } catch (error) {
+                log(`Erro ao carregar: ${error.message}`, 'error');
+                currentSettings = null;
+            } finally {
+                isLoading = false;
+                updateUI();
+            }
+        }
+        
+        // Testar toggle
+        async function testToggle(newState) {
+            if (!currentSettings) {
+                log('Erro: Nenhuma configuração carregada', 'error');
+                return;
+            }
+            
+            isLoading = true;
+            updateUI();
+            log(`Alterando estado para: ${newState ? 'ATIVO' : 'INATIVO'}`, 'info');
+            
+            try {
+                // Simular delay de rede
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                // Simular atualização no Supabase
+                const oldState = currentSettings.is_active;
+                currentSettings.is_active = newState;
+                currentSettings.updated_at = new Date().toISOString();
+                
+                log(`Estado alterado: ${oldState ? 'ATIVO' : 'INATIVO'} → ${newState ? 'ATIVO' : 'INATIVO'}`, 'success');
+                
+                // Verificar se o estado foi realmente alterado
+                if (oldState !== newState) {
+                    log('✅ Sincronização bem-sucedida', 'success');
+                } else {
+                    log('⚠️ Estado não foi alterado', 'warning');
+                }
+                
+            } catch (error) {
+                log(`Erro ao alterar estado: ${error.message}`, 'error');
+            } finally {
+                isLoading = false;
+                updateUI();
+            }
+        }
+        
+        // Event listener para o toggle manual
+        document.getElementById('toggleSwitch').addEventListener('change', function(e) {
+            testToggle(e.target.checked);
+        });
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            log('Debug Toggle State iniciado', 'info');
+            loadSettings();
+        });
+        
+        // Teste automático a cada 5 segundos
+        setInterval(() => {
+            if (!isLoading && currentSettings) {
+                const randomToggle = Math.random() > 0.7;
+                if (randomToggle) {
+                    const newState = !currentSettings.is_active;
+                    log(`🤖 Teste automático: alterando para ${newState ? 'ATIVO' : 'INATIVO'}`, 'info');
+                    testToggle(newState);
+                }
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "name": "WhatsApp Lembrete - Teste",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp/reminder",
+        "options": {}
+      },
+      "id": "webhook-reminder",
+      "name": "Webhook Lembrete",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "whatsapp-reminder"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log do payload recebido\nconsole.log('⏰ [LEMBRETE] Webhook recebido:', JSON.stringify($json, null, 2));\n\n// Validação dos dados obrigatórios\nif (!$json.appointment_id) {\n  throw new Error('❌ appointment_id é obrigatório');\n}\n\n// Se não tiver professional_id, usar um padrão para teste\nif (!$json.professional_id) {\n  console.log('⚠️ professional_id não fornecido, usando valor padrão para teste');\n  $json.professional_id = 'test-professional-id';\n}\n\n// Se não tiver client_phone, usar um padrão para teste\nif (!$json.client_phone) {\n  console.log('⚠️ client_phone não fornecido, usando valor padrão para teste');\n  $json.client_phone = '5511999999999';\n}\n\nconsole.log('✅ Dados iniciais validados para teste');\nreturn items;"
+      },
+      "id": "validate-reminder-data",
+      "name": "Validar Dados",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Simular resposta de sucesso para teste\nconsole.log('✅ Teste de lembrete executado com sucesso');\nconsole.log('📱 Telefone:', $json.client_phone);\nconsole.log('🆔 Agendamento:', $json.appointment_id);\nconsole.log('👨‍⚕️ Profissional:', $json.professional_id);\n\nreturn [{\n  json: {\n    success: true,\n    message: 'Lembrete processado com sucesso (TESTE)',\n    appointment_id: $json.appointment_id,\n    professional_id: $json.professional_id,\n    phone: $json.client_phone,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "test-response",
+      "name": "Resposta de Teste",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Lembrete": {
+      "main": [
+        [
+          {
+            "node": "Validar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Dados": {
+      "main": [
+        [
+          {
+            "node": "Resposta de Teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1"
+  },
+  "versionId": "1.0",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "whatsapp-reminder-test",
+  "tags": ["whatsapp", "reminder", "test"]
+}

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Integração N8N WhatsApp Fallback</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+        .test-section h2 {
+            color: #444;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .test-button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .log-container {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 10px 0;
+            border: 2px solid #333;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .config-section {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .input-group {
+            margin: 10px 0;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .emoji {
+            font-size: 1.2em;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span class="emoji">🔧</span> Teste de Integração N8N WhatsApp Fallback</h1>
+        
+        <div class="config-section">
+            <h3><span class="emoji">⚙️</span> Configuração</h3>
+            <div class="grid">
+                <div class="input-group">
+                    <label for="n8nWebhookUrl">URL do Webhook N8N:</label>
+                    <input type="text" id="n8nWebhookUrl" value="https://n8n.agendalivre.com/webhook/evolution-api/connection-status">
+                </div>
+                <div class="input-group">
+                    <label for="instanceName">Nome da Instância:</label>
+                    <input type="text" id="instanceName" value="test_instance_" placeholder="Nome da instância de teste">
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="test-section">
+                <h2><span class="emoji">🚀</span> Teste de Criação de Instância</h2>
+                <p>Testa a criação de uma nova instância WhatsApp via webhook N8N</p>
+                <button class="test-button" onclick="testCreateInstance()">Criar Instância</button>
+                <div id="createStatus"></div>
+            </div>
+
+            <div class="test-section">
+                <h2><span class="emoji">📱</span> Teste de QR Code</h2>
+                <p>Testa a obtenção do QR Code com sistema de fallback</p>
+                <button class="test-button" onclick="testQRCode()">Obter QR Code</button>
+                <div id="qrStatus"></div>
+                <div id="qrCodeDisplay"></div>
+            </div>
+
+            <div class="test-section">
+                <h2><span class="emoji">🔄</span> Teste de Atualização</h2>
+                <p>Testa a atualização de configurações da instância</p>
+                <button class="test-button" onclick="testUpdateInstance()">Atualizar Instância</button>
+                <div id="updateStatus"></div>
+            </div>
+
+            <div class="test-section">
+                <h2><span class="emoji">🗑️</span> Teste de Deleção</h2>
+                <p>Testa a deleção da instância WhatsApp</p>
+                <button class="test-button" onclick="testDeleteInstance()">Deletar Instância</button>
+                <div id="deleteStatus"></div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2><span class="emoji">🔍</span> Teste de Conectividade</h2>
+            <p>Verifica a conectividade com todos os endpoints</p>
+            <button class="test-button" onclick="testConnectivity()">Testar Conectividade</button>
+            <div id="connectivityStatus"></div>
+        </div>
+
+        <div class="test-section">
+            <h2><span class="emoji">📊</span> Logs de Execução</h2>
+            <button class="test-button" onclick="clearLogs()">Limpar Logs</button>
+            <div id="logs" class="log-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuração global
+        const CONFIG = {
+            N8N_WEBHOOK_BASE: 'https://n8n.agendalivre.com/webhook/evolution-api/connection-status',
+            EVOLUTION_API_URL: 'https://evo.ab7digital.com.br',
+            SUPABASE_PROXY_URL: 'https://oujlbmfqsgwsxddgualz.supabase.co/functions/v1/evolution-proxy'
+        };
+
+        // Função para adicionar logs
+        function addLog(message, type = 'info') {
+            const logsContainer = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            
+            const emoji = {
+                'info': '📝',
+                'success': '✅',
+                'error': '❌',
+                'warning': '⚠️'
+            }[type] || '📝';
+            
+            logEntry.innerHTML = `[${timestamp}] ${emoji} ${message}`;
+            logsContainer.appendChild(logEntry);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        // Função para limpar logs
+        function clearLogs() {
+            document.getElementById('logs').innerHTML = '';
+            addLog('Logs limpos', 'info');
+        }
+
+        // Função para mostrar status
+        function showStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        // Função para gerar nome único da instância
+        function generateInstanceName() {
+            const base = document.getElementById('instanceName').value || 'test_instance';
+            const timestamp = Date.now();
+            return `${base}_${timestamp}`;
+        }
+
+        // Teste de criação de instância
+        async function testCreateInstance() {
+            const instanceName = generateInstanceName();
+            addLog(`Iniciando teste de criação de instância: ${instanceName}`, 'info');
+            
+            try {
+                const webhookUrl = `${document.getElementById('n8nWebhookUrl').value}/${instanceName}`;
+                
+                const payload = {
+                    event: 'instance.create',
+                    data: {
+                        instanceName: instanceName,
+                        webhook: webhookUrl,
+                        webhookByEvents: true,
+                        events: ['APPLICATION_STARTUP', 'QRCODE_UPDATED', 'CONNECTION_UPDATE']
+                    }
+                };
+
+                addLog(`Enviando requisição para: ${webhookUrl}`, 'info');
+                addLog(`Payload: ${JSON.stringify(payload, null, 2)}`, 'info');
+
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    addLog(`Instância criada com sucesso: ${JSON.stringify(result)}`, 'success');
+                    showStatus('createStatus', `✅ Instância ${instanceName} criada com sucesso!`, 'success');
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${JSON.stringify(result)}`);
+                }
+                
+            } catch (error) {
+                addLog(`Erro na criação da instância: ${error.message}`, 'error');
+                showStatus('createStatus', `❌ Erro: ${error.message}`, 'error');
+            }
+        }
+
+        // Teste de QR Code
+        async function testQRCode() {
+            const instanceName = generateInstanceName();
+            addLog(`Iniciando teste de QR Code: ${instanceName}`, 'info');
+            
+            try {
+                const webhookUrl = `${document.getElementById('n8nWebhookUrl').value}/${instanceName}`;
+                
+                const payload = {
+                    event: 'qrcode.updated',
+                    data: {
+                        qrcode: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+                    }
+                };
+
+                addLog(`Simulando recebimento de QR Code`, 'info');
+
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    addLog(`QR Code processado com sucesso: ${JSON.stringify(result)}`, 'success');
+                    showStatus('qrStatus', `✅ QR Code processado com sucesso!`, 'success');
+                    
+                    // Exibir QR Code se disponível
+                    if (result.qrCodeUrl) {
+                        document.getElementById('qrCodeDisplay').innerHTML = 
+                            `<img src="${result.qrCodeUrl}" alt="QR Code" style="max-width: 200px; margin: 10px 0;">`;
+                    }
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${JSON.stringify(result)}`);
+                }
+                
+            } catch (error) {
+                addLog(`Erro no teste de QR Code: ${error.message}`, 'error');
+                showStatus('qrStatus', `❌ Erro: ${error.message}`, 'error');
+            }
+        }
+
+        // Teste de atualização de instância
+        async function testUpdateInstance() {
+            const instanceName = generateInstanceName();
+            addLog(`Iniciando teste de atualização: ${instanceName}`, 'info');
+            
+            try {
+                const webhookUrl = `${document.getElementById('n8nWebhookUrl').value}/${instanceName}`;
+                
+                const payload = {
+                    event: 'instance.update',
+                    data: {
+                        instanceName: instanceName,
+                        updateData: {
+                            webhook: webhookUrl,
+                            webhookByEvents: true,
+                            events: ['CONNECTION_UPDATE', 'MESSAGES_UPSERT']
+                        }
+                    }
+                };
+
+                addLog(`Enviando atualização para: ${webhookUrl}`, 'info');
+
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    addLog(`Instância atualizada com sucesso: ${JSON.stringify(result)}`, 'success');
+                    showStatus('updateStatus', `✅ Instância ${instanceName} atualizada com sucesso!`, 'success');
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${JSON.stringify(result)}`);
+                }
+                
+            } catch (error) {
+                addLog(`Erro na atualização da instância: ${error.message}`, 'error');
+                showStatus('updateStatus', `❌ Erro: ${error.message}`, 'error');
+            }
+        }
+
+        // Teste de deleção de instância
+        async function testDeleteInstance() {
+            const instanceName = generateInstanceName();
+            addLog(`Iniciando teste de deleção: ${instanceName}`, 'info');
+            
+            try {
+                const webhookUrl = `${document.getElementById('n8nWebhookUrl').value}/${instanceName}`;
+                
+                const payload = {
+                    event: 'connection.update',
+                    data: {
+                        state: 'close',
+                        instanceName: instanceName
+                    }
+                };
+
+                addLog(`Simulando desconexão para deleção`, 'info');
+
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    addLog(`Instância deletada com sucesso: ${JSON.stringify(result)}`, 'success');
+                    showStatus('deleteStatus', `✅ Instância ${instanceName} deletada com sucesso!`, 'success');
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${JSON.stringify(result)}`);
+                }
+                
+            } catch (error) {
+                addLog(`Erro na deleção da instância: ${error.message}`, 'error');
+                showStatus('deleteStatus', `❌ Erro: ${error.message}`, 'error');
+            }
+        }
+
+        // Teste de conectividade
+        async function testConnectivity() {
+            addLog('Iniciando teste de conectividade...', 'info');
+            showStatus('connectivityStatus', '🔄 Testando conectividade...', 'info');
+            
+            const endpoints = [
+                {
+                    name: 'N8N Webhook',
+                    url: document.getElementById('n8nWebhookUrl').value + '/test',
+                    method: 'POST'
+                },
+                {
+                    name: 'Evolution API',
+                    url: CONFIG.EVOLUTION_API_URL + '/instance/fetchInstances',
+                    method: 'GET',
+                    headers: { 'apikey': 'evolution123' }
+                },
+                {
+                    name: 'Supabase Proxy',
+                    url: CONFIG.SUPABASE_PROXY_URL,
+                    method: 'POST',
+                    body: { action: 'test' }
+                }
+            ];
+
+            let results = [];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    addLog(`Testando ${endpoint.name}: ${endpoint.url}`, 'info');
+                    
+                    const options = {
+                        method: endpoint.method,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...endpoint.headers
+                        }
+                    };
+                    
+                    if (endpoint.body) {
+                        options.body = JSON.stringify(endpoint.body);
+                    }
+                    
+                    const response = await fetch(endpoint.url, options);
+                    
+                    if (response.ok) {
+                        addLog(`✅ ${endpoint.name}: Conectado (${response.status})`, 'success');
+                        results.push(`✅ ${endpoint.name}: OK`);
+                    } else {
+                        addLog(`⚠️ ${endpoint.name}: HTTP ${response.status}`, 'warning');
+                        results.push(`⚠️ ${endpoint.name}: HTTP ${response.status}`);
+                    }
+                    
+                } catch (error) {
+                    addLog(`❌ ${endpoint.name}: ${error.message}`, 'error');
+                    results.push(`❌ ${endpoint.name}: Erro`);
+                }
+            }
+            
+            const summary = results.join('<br>');
+            showStatus('connectivityStatus', summary, 'info');
+            addLog('Teste de conectividade concluído', 'info');
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('Sistema de teste inicializado', 'success');
+            addLog('Pronto para executar testes de integração N8N WhatsApp', 'info');
+            
+            // Gerar nome único para a instância
+            const timestamp = Date.now();
+            document.getElementById('instanceName').value = `test_instance_${timestamp}`;
+        });
+    </script>
+</body>
+</html>

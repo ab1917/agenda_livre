@@ -1,0 +1,62 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background Circle -->
+  <circle cx="64" cy="64" r="60" fill="url(#gradient)"/>
+  
+  <!-- Calendar Icon -->
+  <g transform="translate(32, 32)">
+    <!-- Calendar Base -->
+    <rect x="5.12" y="10.24" width="53.76" height="48.64" rx="5.12" fill="white" opacity="0.95"/>
+    
+    <!-- Calendar Header -->
+    <rect x="5.12" y="10.24" width="53.76" height="12.8" rx="5.12" fill="white"/>
+    <rect x="5.12" y="17.92" width="53.76" height="5.12" fill="#e5e7eb"/>
+    
+    <!-- Calendar Rings -->
+    <rect x="12.8" y="5.12" width="2.56" height="10.24" rx="1.28" fill="white" opacity="0.9"/>
+    <rect x="48.64" y="5.12" width="2.56" height="10.24" rx="1.28" fill="white" opacity="0.9"/>
+    
+    <!-- Calendar Grid -->
+    <g fill="#6b7280" opacity="0.7">
+      <!-- Week 1 -->
+      <circle cx="11.52" cy="30.72" r="1.92"/>
+      <circle cx="19.2" cy="30.72" r="1.92"/>
+      <circle cx="28.16" cy="30.72" r="1.92"/>
+      <circle cx="35.84" cy="30.72" r="1.92"/>
+      <circle cx="44.8" cy="30.72" r="1.92"/>
+      <circle cx="52.48" cy="30.72" r="1.92"/>
+      
+      <!-- Week 2 -->
+      <circle cx="11.52" cy="39.68" r="1.92"/>
+      <circle cx="19.2" cy="39.68" r="1.92"/>
+      <circle cx="28.16" cy="39.68" r="1.92"/>
+      <circle cx="35.84" cy="39.68" r="1.92"/>
+      <circle cx="44.8" cy="39.68" r="1.92"/>
+      <circle cx="52.48" cy="39.68" r="1.92"/>
+      
+      <!-- Week 3 -->
+      <circle cx="11.52" cy="48.64" r="1.92"/>
+      <circle cx="19.2" cy="48.64" r="1.92"/>
+      <circle cx="28.16" cy="48.64" r="1.92"/>
+      <circle cx="35.84" cy="48.64" r="1.92"/>
+    </g>
+    
+    <!-- Highlighted Date -->
+    <circle cx="44.8" cy="48.64" r="3.84" fill="#3b82f6"/>
+    <circle cx="44.8" cy="48.64" r="1.92" fill="white"/>
+    
+    <!-- Clock Icon Overlay -->
+    <g transform="translate(39.68, 34.56)">
+      <circle cx="7.68" cy="7.68" r="6.4" fill="#10b981" opacity="0.9"/>
+      <circle cx="7.68" cy="7.68" r="5.12" fill="white"/>
+      <line x1="7.68" y1="7.68" x2="7.68" y2="5.12" stroke="#10b981" stroke-width="1.024" stroke-linecap="round"/>
+      <line x1="7.68" y1="7.68" x2="10.24" y2="7.68" stroke="#10b981" stroke-width="1.024" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

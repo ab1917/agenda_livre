@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Correção QR Code WhatsApp</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .log-area {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .qr-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .qr-display img {
+            max-width: 300px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Teste de Correção QR Code WhatsApp</h1>
+        
+        <div class="test-section info">
+            <h3>ℹ️ Informações do Teste</h3>
+            <p>Este teste verifica se a correção do QR Code WhatsApp está funcionando corretamente.</p>
+            <p><strong>Versão:</strong> Correção com Fallback Automático</p>
+            <p><strong>Data:</strong> <span id="test-date"></span></p>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Testes de Conectividade</h3>
+            <button onclick="testDirectAccess()">Teste Acesso Direto</button>
+            <button onclick="testSupabaseProxy()">Teste Proxy Supabase</button>
+            <button onclick="testN8nWebhook()">Teste Webhook N8N</button>
+            <button onclick="testQRCodeGeneration()">Teste Geração QR Code</button>
+            <button onclick="clearLogs()">Limpar Logs</button>
+        </div>
+
+        <div class="test-section">
+            <h3>📱 Teste de QR Code</h3>
+            <div>
+                <label for="instance-name">Nome da Instância:</label>
+                <input type="text" id="instance-name" value="test_instance" style="margin: 0 10px; padding: 5px;">
+                <button onclick="generateQRCode()">Gerar QR Code</button>
+            </div>
+            <div class="qr-display" id="qr-display" style="display: none;">
+                <h4>QR Code Gerado:</h4>
+                <img id="qr-image" src="" alt="QR Code">
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Status dos Testes</h3>
+            <div id="test-results">
+                <div class="info">Aguardando execução dos testes...</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Logs de Execução</h3>
+            <div class="log-area" id="log-area"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Configuração da Evolution API
+        const EVOLUTION_CONFIG = {
+            URL: "https://evo.ab7digital.com.br",
+            KEY: "evolution123",
+            SUPABASE_PROXY: "https://oujlbmfqsgwsxddgualz.supabase.co/functions/v1/evolution-proxy",
+            N8N_WEBHOOK: "https://n8n.ab7digital.com.br/webhook/evolution-api-proxy"
+        };
+
+        // Função para adicionar logs
+        function addLog(message, type = 'info') {
+            const logArea = document.getElementById('log-area');
+            const timestamp = new Date().toLocaleTimeString();
+            const emoji = {
+                'info': 'ℹ️',
+                'success': '✅',
+                'warning': '⚠️',
+                'error': '❌'
+            }[type] || 'ℹ️';
+            
+            logArea.innerHTML += `<div>[${timestamp}] ${emoji} ${message}</div>`;
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        // Função para atualizar status dos testes
+        function updateTestStatus(test, status, message) {
+            const resultsDiv = document.getElementById('test-results');
+            const statusClass = {
+                'success': 'success',
+                'error': 'error',
+                'warning': 'warning',
+                'info': 'info'
+            }[status] || 'info';
+            
+            const existingTest = document.getElementById(`test-${test}`);
+            if (existingTest) {
+                existingTest.remove();
+            }
+            
+            const testDiv = document.createElement('div');
+            testDiv.id = `test-${test}`;
+            testDiv.className = statusClass;
+            testDiv.innerHTML = `<strong>${test}:</strong> ${message}`;
+            resultsDiv.appendChild(testDiv);
+        }
+
+        // Teste de acesso direto
+        window.testDirectAccess = async function() {
+            addLog('Iniciando teste de acesso direto à Evolution API...');
+            try {
+                const response = await fetch(`${EVOLUTION_CONFIG.URL}/instance/connectionState/test`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': EVOLUTION_CONFIG.KEY,
+                        'Accept': 'application/json'
+                    },
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    addLog('Acesso direto funcionando!', 'success');
+                    updateTestStatus('Acesso Direto', 'success', 'Conectividade OK');
+                } else {
+                    addLog(`Acesso direto falhou: ${response.status}`, 'warning');
+                    updateTestStatus('Acesso Direto', 'warning', `HTTP ${response.status}`);
+                }
+            } catch (error) {
+                addLog(`Erro no acesso direto: ${error.message}`, 'error');
+                updateTestStatus('Acesso Direto', 'error', error.message);
+            }
+        };
+
+        // Teste do proxy Supabase
+        window.testSupabaseProxy = async function() {
+            addLog('Testando proxy Supabase...');
+            try {
+                const response = await fetch(`${EVOLUTION_CONFIG.SUPABASE_PROXY}/instance/connectionState/test`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    addLog('Proxy Supabase funcionando!', 'success');
+                    updateTestStatus('Proxy Supabase', 'success', 'Conectividade OK');
+                } else {
+                    addLog(`Proxy Supabase falhou: ${response.status}`, 'warning');
+                    updateTestStatus('Proxy Supabase', 'warning', `HTTP ${response.status}`);
+                }
+            } catch (error) {
+                addLog(`Erro no proxy Supabase: ${error.message}`, 'error');
+                updateTestStatus('Proxy Supabase', 'error', error.message);
+            }
+        };
+
+        // Teste do webhook N8N
+        window.testN8nWebhook = async function() {
+            addLog('Testando webhook N8N...');
+            try {
+                const payload = {
+                    endpoint: '/instance/connectionState/test',
+                    method: 'GET',
+                    evolutionConfig: {
+                        url: EVOLUTION_CONFIG.URL,
+                        key: EVOLUTION_CONFIG.KEY
+                    }
+                };
+                
+                const response = await fetch(EVOLUTION_CONFIG.N8N_WEBHOOK, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (response.ok) {
+                    addLog('Webhook N8N funcionando!', 'success');
+                    updateTestStatus('Webhook N8N', 'success', 'Conectividade OK');
+                } else {
+                    addLog(`Webhook N8N falhou: ${response.status}`, 'warning');
+                    updateTestStatus('Webhook N8N', 'warning', `HTTP ${response.status}`);
+                }
+            } catch (error) {
+                addLog(`Erro no webhook N8N: ${error.message}`, 'error');
+                updateTestStatus('Webhook N8N', 'error', error.message);
+            }
+        };
+
+        // Teste de geração de QR Code
+        window.testQRCodeGeneration = async function() {
+            addLog('Testando geração de QR Code...');
+            const instanceName = document.getElementById('instance-name').value || 'test_instance';
+            
+            try {
+                // Simula a lógica do arquivo corrigido
+                let qrCode = null;
+                let method = '';
+                
+                // Tentativa 1: Acesso direto
+                try {
+                    addLog('Tentativa 1: Acesso direto');
+                    const response = await fetch(`${EVOLUTION_CONFIG.URL}/instance/connect/${instanceName}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': EVOLUTION_CONFIG.KEY
+                        },
+                        mode: 'cors'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        qrCode = data.qrcode || data.base64 || data.qr;
+                        method = 'Acesso Direto';
+                        addLog('QR Code obtido via acesso direto!', 'success');
+                    }
+                } catch (error) {
+                    addLog(`Acesso direto falhou: ${error.message}`, 'warning');
+                }
+                
+                // Tentativa 2: Proxy Supabase (se acesso direto falhou)
+                if (!qrCode) {
+                    try {
+                        addLog('Tentativa 2: Proxy Supabase');
+                        const response = await fetch(`${EVOLUTION_CONFIG.SUPABASE_PROXY}/instance/connect/${instanceName}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            qrCode = data.qrcode || data.base64 || data.qr;
+                            method = 'Proxy Supabase';
+                            addLog('QR Code obtido via proxy Supabase!', 'success');
+                        }
+                    } catch (error) {
+                        addLog(`Proxy Supabase falhou: ${error.message}`, 'warning');
+                    }
+                }
+                
+                if (qrCode) {
+                    updateTestStatus('Geração QR Code', 'success', `Sucesso via ${method}`);
+                    // Exibe o QR Code (se for uma imagem base64)
+                    if (qrCode.startsWith('data:image')) {
+                        document.getElementById('qr-image').src = qrCode;
+                        document.getElementById('qr-display').style.display = 'block';
+                    }
+                } else {
+                    addLog('Falha em todas as tentativas de obter QR Code', 'error');
+                    updateTestStatus('Geração QR Code', 'error', 'Todas as tentativas falharam');
+                }
+                
+            } catch (error) {
+                addLog(`Erro geral no teste de QR Code: ${error.message}`, 'error');
+                updateTestStatus('Geração QR Code', 'error', error.message);
+            }
+        };
+
+        // Gerar QR Code real
+        window.generateQRCode = async function() {
+            const instanceName = document.getElementById('instance-name').value;
+            if (!instanceName) {
+                addLog('Nome da instância é obrigatório!', 'error');
+                return;
+            }
+            
+            addLog(`Gerando QR Code para instância: ${instanceName}`);
+            await testQRCodeGeneration();
+        };
+
+        // Limpar logs
+        window.clearLogs = function() {
+            document.getElementById('log-area').innerHTML = '';
+            document.getElementById('test-results').innerHTML = '<div class="info">Logs limpos. Execute os testes novamente.</div>';
+            document.getElementById('qr-display').style.display = 'none';
+        };
+
+        // Inicialização
+        document.getElementById('test-date').textContent = new Date().toLocaleString('pt-BR');
+        addLog('Página de teste carregada. Execute os testes para verificar a correção.');
+    </script>
+</body>
+</html>

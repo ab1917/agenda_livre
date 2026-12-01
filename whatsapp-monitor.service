@@ -1,0 +1,39 @@
+[Unit]
+Description=WhatsApp Evolution API Monitor
+Documentation=https://github.com/EvolutionAPI/evolution-api
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/www/wwwroot/agenda_livre
+Environment=NODE_ENV=production
+EnvironmentFile=/www/wwwroot/agenda_livre/.env
+ExecStart=/usr/bin/node /www/wwwroot/agenda_livre/auto-sync-monitor.cjs
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10
+KillMode=mixed
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=whatsapp-monitor
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/www/wwwroot/agenda_livre
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+
+[Install]
+WantedBy=multi-user.target

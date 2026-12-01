@@ -1,0 +1,544 @@
+{
+  "name": "Agenda Livre - Reminder with Quiet Hours",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Schedule Trigger (every 5 min)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/reminder_settings?is_active=eq.true&select=*",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "http-fetch-settings-1",
+      "name": "Fetch Reminder Settings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -250,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/appointments?status=in.(pending,confirmed)&select=*",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "http-fetch-appointments-1",
+      "name": "Fetch Pending Appointments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -250,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Função para validar Quiet Hours no fuso de America/Sao_Paulo\nconst items = $input.all();\nconst now = new Date();\n\n// Formatador para São Paulo\nconst formatter = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'America/Sao_Paulo',\n  hour: '2-digit',\n  minute: '2-digit',\n  second: '2-digit',\n  hour12: false\n});\nconst parts = formatter.formatToParts(now);\nconst currentHour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);\nconst currentMinute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);\nconst currentMinutes = currentHour * 60 + currentMinute;\n\nconst output = [];\n\nfor (const item of items) {\n  const settings = item.json;\n  \n  // Default se quiet hours desabilitado\n  if (settings.quiet_hours_enabled === false) {\n    output.push({ json: { ...settings, in_quiet_hours: false, current_hour: `${currentHour}:${currentMinute}` } });\n    continue;\n  }\n  \n  const quietStart = settings.quiet_hours_start || '20:00:00';\n  const quietEnd = settings.quiet_hours_end || '06:00:00';\n  \n  const [startH, startM] = quietStart.split(':').map(Number);\n  const [endH, endM] = quietEnd.split(':').map(Number);\n  \n  const startMinutes = startH * 60 + startM;\n  const endMinutes = endH * 60 + endM;\n  \n  let inQuietHours = false;\n  \n  // Caso cruza meia-noite (ex: 20:00 às 06:00)\n  if (startMinutes > endMinutes) {\n    inQuietHours = currentMinutes >= startMinutes || currentMinutes <= endMinutes;\n  } else {\n    // Caso não cruza (ex: 12:00 às 14:00)\n    inQuietHours = currentMinutes >= startMinutes && currentMinutes <= endMinutes;\n  }\n  \n  output.push({\n    json: {\n      ...settings,\n      in_quiet_hours: inQuietHours,\n      current_hour: `${currentHour}:${String(currentMinute).padStart(2, '0')}`,\n      quiet_window: `${quietStart} - ${quietEnd}`\n    }\n  });\n}\n\nreturn output;"
+      },
+      "id": "code-quiet-hours-check",
+      "name": "Check Quiet Hours (America/Sao_Paulo)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "is-quiet-hours",
+              "leftValue": "={{ $json.in_quiet_hours }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-not-quiet-hours",
+      "name": "If NOT Quiet Hours",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        250,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/rpc/is_in_quiet_hours",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"p_quiet_enabled\": false\n}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "skip-block-1",
+      "name": "Skip (Quiet Hours Active)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/automation_logs",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"type\": \"reminder_blocked\",\n  \"message\": \"Lembretes bloqueados por quiet hours ({{ $json.current_hour }} - janela {{ $json.quiet_window }})\",\n  \"professional_id\": \"{{ $json.professional_id }}\",\n  \"metadata\": {\n    \"timezone\": \"America/Sao_Paulo\",\n    \"current_hour\": \"{{ $json.current_hour }}\",\n    \"quiet_window\": \"{{ $json.quiet_window }}\"\n  },\n  \"created_at\": \"{{ $now.toISO() }}\"\n}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "id": "log-block-1",
+      "name": "Log Block",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/appointment_reminders?sent=eq.false&scheduled_for=lte.{{ $now.toISO() }}&select=*,appointment:appointments(*),settings:reminder_settings(*)",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "fetch-reminders-to-send-1",
+      "name": "Fetch Reminders to Send",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Verifica se o horário atual está dentro do quiet hours do profissional\nconst items = $input.all();\nconst now = new Date();\n\nconst formatter = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'America/Sao_Paulo',\n  hour: '2-digit',\n  minute: '2-digit',\n  second: '2-digit',\n  hour12: false\n});\nconst parts = formatter.formatToParts(now);\nconst currentHour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);\nconst currentMinute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);\nconst currentMinutes = currentHour * 60 + currentMinute;\n\nconst output = [];\n\nfor (const item of items) {\n  const reminder = item.json;\n  const settings = reminder.settings || {};\n  \n  if (settings.quiet_hours_enabled === false) {\n    output.push({ json: { ...reminder, blocked: false, _currentTime: `${currentHour}:${currentMinute}` } });\n    continue;\n  }\n  \n  const quietStart = settings.quiet_hours_start || '20:00:00';\n  const quietEnd = settings.quiet_hours_end || '06:00:00';\n  \n  const [startH, startM] = quietStart.split(':').map(Number);\n  const [endH, endM] = quietEnd.split(':').map(Number);\n  \n  const startMinutes = startH * 60 + startM;\n  const endMinutes = endH * 60 + endM;\n  \n  let inQuietHours = false;\n  if (startMinutes > endMinutes) {\n    inQuietHours = currentMinutes >= startMinutes || currentMinutes <= endMinutes;\n  } else {\n    inQuietHours = currentMinutes >= startMinutes && currentMinutes <= endMinutes;\n  }\n  \n  if (inQuietHours) {\n    // Reagendar para o próximo horário válido (fim do quiet hours)\n    const nextValidTime = new Date(now);\n    \n    if (currentMinutes < endMinutes) {\n      // Ainda é de madrugada, reagendar para hoje no horário de fim\n      nextValidTime.setHours(endH, endM, 0, 0);\n    } else {\n      // Já passou do horário de fim, reagendar para amanhã no horário de fim\n      nextValidTime.setDate(nextValidTime.getDate() + 1);\n      nextValidTime.setHours(endH, endM, 0, 0);\n    }\n    \n    output.push({\n      json: {\n        ...reminder,\n        blocked: true,\n        reschedule_to: nextValidTime.toISOString(),\n        _reason: `Quiet hours ${quietStart}-${quietEnd}`\n      }\n    });\n  } else {\n    output.push({ json: { ...reminder, blocked: false } });\n  }\n}\n\nreturn output;"
+      },
+      "id": "code-check-reminder-1",
+      "name": "Check Reminder Quiet Hours",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "is-blocked",
+              "leftValue": "={{ $json.blocked }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-blocked-1",
+      "name": "If Blocked",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/appointment_reminders?id=eq.{{ $json.id }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"scheduled_for\": \"{{ $json.reschedule_to }}\",\n  \"updated_at\": \"{{ $now.toISO() }}\"\n}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "id": "reschedule-reminder-1",
+      "name": "Reschedule Reminder to Next Valid Time",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/automation_logs",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"type\": \"reminder_rescheduled\",\n  \"message\": \"Lembrete reagendado para {{ $json.reschedule_to }} - motivo: quiet hours\",\n  \"professional_id\": \"{{ $json.appointment.professional_id }}\",\n  \"appointment_id\": \"{{ $json.appointment_id }}\",\n  \"reminder_id\": \"{{ $json.id }}\",\n  \"created_at\": \"{{ $now.toISO() }}\"\n}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "id": "log-reschedule-1",
+      "name": "Log Reschedule",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/appointment_reminders",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"appointment_id\": \"{{ $json.appointment.id }}\",\n  \"channel\": \"{{ $json.appointment.settings.notification_channels[0] }}\",\n  \"message\": \"Olá {{ $json.appointment.client_name }}, seu agendamento está próximo!\",\n  \"scheduled_for\": \"{{ $now.toISO() }}\",\n  \"sent\": false,\n  \"created_at\": \"{{ $now.toISO() }}\"\n}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "id": "send-reminder-1",
+      "name": "Send Reminder (WhatsApp/Evolutions API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/appointment_reminders?id=eq.{{ $json.appointment_id }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"sent\": true,\n  \"sent_at\": \"{{ $now.toISO() }}\",\n  \"updated_at\": \"{{ $now.toISO() }}\"\n}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "id": "mark-sent-1",
+      "name": "Mark Reminder as Sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (every 5 min)": {
+      "main": [
+        [
+          {
+            "node": "Fetch Reminder Settings",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Pending Appointments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Reminder Settings": {
+      "main": [
+        [
+          {
+            "node": "Check Quiet Hours (America/Sao_Paulo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Quiet Hours (America/Sao_Paulo)": {
+      "main": [
+        [
+          {
+            "node": "If NOT Quiet Hours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If NOT Quiet Hours": {
+      "main": [
+        [
+          {
+            "node": "Fetch Reminders to Send",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip (Quiet Hours Active)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Block",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Reminders to Send": {
+      "main": [
+        [
+          {
+            "node": "Check Reminder Quiet Hours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Reminder Quiet Hours": {
+      "main": [
+        [
+          {
+            "node": "If Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Blocked": {
+      "main": [
+        [
+          {
+            "node": "Reschedule Reminder to Next Valid Time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Reminder (WhatsApp/Evolutions API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reschedule Reminder to Next Valid Time": {
+      "main": [
+        [
+          {
+            "node": "Log Reschedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reminder (WhatsApp/Evolutions API)": {
+      "main": [
+        [
+          {
+            "node": "Mark Reminder as Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1.0.0",
+  "id": "agenda-livre-reminder-quiet-hours",
+  "meta": {
+    "instanceId": "agenda-livre"
+  },
+  "tags": [
+    {
+      "name": "agenda-livre"
+    },
+    {
+      "name": "reminders"
+    },
+    {
+      "name": "quiet-hours"
+    }
+  ]
+}

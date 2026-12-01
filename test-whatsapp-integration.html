@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Integração WhatsApp - Você Agenda</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            color: #0070f3;
+            margin-bottom: 20px;
+        }
+        .card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        button {
+            background-color: #0070f3;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:hover {
+            background-color: #0051a8;
+        }
+        .result {
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            color: #0a8754;
+        }
+        .error {
+            color: #e53935;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: #0070f3;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>Teste de Integração WhatsApp - Você Agenda</h1>
+    
+    <div class="card">
+        <h2>Configurações de Teste</h2>
+        <div class="form-group">
+            <label for="instanceId">ID da Instância:</label>
+            <input type="text" id="instanceId" value="test-instance" placeholder="Nome da instância WhatsApp">
+        </div>
+        <div class="form-group">
+            <label for="phoneNumber">Número de Telefone:</label>
+            <input type="text" id="phoneNumber" value="5511999999999" placeholder="Ex: 5511999999999">
+        </div>
+        <div class="form-group">
+            <label for="message">Mensagem de Teste:</label>
+            <textarea id="message" rows="4">Esta é uma mensagem de teste da integração Você Agenda.</textarea>
+        </div>
+        <button id="testButton" onclick="runTest()">Executar Teste</button>
+        <span id="loading" class="loading" style="display: none;"></span>
+    </div>
+    
+    <div class="card">
+        <h2>Resultados</h2>
+        <div id="result" class="result">Os resultados do teste aparecerão aqui...</div>
+    </div>
+    
+    <script>
+        async function runTest() {
+            const resultElement = document.getElementById('result');
+            const loadingElement = document.getElementById('loading');
+            const testButton = document.getElementById('testButton');
+            
+            // Obter valores dos campos
+            const instanceId = document.getElementById('instanceId').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const message = document.getElementById('message').value;
+            
+            if (!instanceId || !phoneNumber || !message) {
+                resultElement.innerHTML = '<span class="error">Erro: Preencha todos os campos</span>';
+                return;
+            }
+            
+            // Mostrar loading
+            loadingElement.style.display = 'inline-block';
+            testButton.disabled = true;
+            resultElement.innerHTML = 'Executando teste...';
+            
+            try {
+                // 1. Testar envio de mensagem via proxy
+                resultElement.innerHTML += '\n📱 Testando envio de mensagem...';
+                
+                const messageData = {
+                    instanceId,
+                    number: phoneNumber,
+                    message: message + ' ' + new Date().toISOString(),
+                    test: true
+                };
+                
+                resultElement.innerHTML += '\n📤 Enviando dados: ' + JSON.stringify(messageData, null, 2);
+                
+                const response = await fetch('/functions/v1/send-whatsapp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(messageData)
+                });
+                
+                const result = await response.json();
+                resultElement.innerHTML += '\n📥 Resposta recebida: ' + JSON.stringify(result, null, 2);
+                
+                // 2. Testar verificação de status de conexão
+                resultElement.innerHTML += '\n\n🔌 Testando verificação de status de conexão...';
+                
+                const connectionResponse = await fetch(`/functions/v1/evolution-proxy/instance/connectionState/${instanceId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const connectionResult = await connectionResponse.json();
+                resultElement.innerHTML += '\n🔍 Status de conexão: ' + JSON.stringify(connectionResult, null, 2);
+                
+                resultElement.innerHTML += '\n\n✅ <span class="success">Teste de integração concluído com sucesso!</span>';
+            } catch (error) {
+                resultElement.innerHTML += '\n\n❌ <span class="error">Erro durante o teste: ' + error.message + '</span>';
+                console.error('Erro completo:', error);
+            } finally {
+                // Esconder loading
+                loadingElement.style.display = 'none';
+                testButton.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "parameters": {
+    "functionCode": "if (!$json.data) {\n  throw new Error(\"❌ Payload inválido: campo 'data' ausente.\");\n}\n\nlet parsed;\ntry {\n  parsed = JSON.parse($json.data);\n} catch (e) {\n  throw new Error(\"❌ Erro ao fazer parse de $json.data.\");\n}\n\nif (!parsed.state && !$json.event.includes('QRCODE')) {\n  throw new Error(\"❌ Campo 'state' não encontrado em 'data'.\");\n}\n\nreturn items;"
+  },
+  "name": "Validar Payload do Webhook",
+  "type": "n8n-nodes-base.function",
+  "typeVersion": 1,
+  "position": [350, 300]
+}

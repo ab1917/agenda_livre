@@ -1,0 +1,2 @@
+[functions.stripe-webhook-fixed]
+verify_jwt = false

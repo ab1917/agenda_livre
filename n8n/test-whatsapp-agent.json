@@ -1,0 +1,156 @@
+{
+  "name": "Teste do Agente WhatsApp",
+  "description": "Workflow para testar o sistema de agente de resposta automática do WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test/whatsapp-agent",
+        "options": {}
+      },
+      "id": "webhook-test",
+      "name": "Webhook de Teste",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "test-whatsapp-agent"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Preparar dados de teste para simular mensagem do Evolution API\nconst testData = $json;\n\n// Dados padrão se não fornecidos\nconst defaultPhone = '5511999999999';\nconst defaultMessage = 'SIM';\nconst defaultInstance = 'agenda_livre';\n\n// Usar dados fornecidos ou padrões\nconst phoneNumber = testData.phone || defaultPhone;\nconst messageText = testData.message || defaultMessage;\nconst instanceName = testData.instance || defaultInstance;\n\n// Simular estrutura do webhook do Evolution API\nconst simulatedWebhook = {\n  event: 'messages.upsert',\n  instance: instanceName,\n  data: {\n    messages: [\n      {\n        key: {\n          remoteJid: phoneNumber + '@s.whatsapp.net',\n          fromMe: false,\n          id: 'test_msg_' + Date.now()\n        },\n        message: {\n          conversation: messageText\n        },\n        messageTimestamp: Math.floor(Date.now() / 1000)\n      }\n    ]\n  },\n  timestamp: new Date().toISOString()\n};\n\nconsole.log('🧪 Dados de teste preparados:', {\n  phone: phoneNumber,\n  message: messageText,\n  instance: instanceName\n});\n\nreturn [{\n  json: simulatedWebhook\n}];"
+      },
+      "id": "prepare-test-data",
+      "name": "Preparar Dados de Teste",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "url": "https://n8n.ab7digital.com.br/webhook/whatsapp/agent-response",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer agenda_livre_webhook_2024"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "call-agent",
+      "name": "Chamar Agente WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Analisar resultado do teste\nconst agentResponse = $input.item.json;\nconst testInput = $('Preparar Dados de Teste').item.json;\n\nconsole.log('📊 Resultado do teste do agente:', agentResponse);\n\n// Extrair informações relevantes\nconst testResult = {\n  test_successful: agentResponse.success || false,\n  input_data: {\n    phone: testInput.data.messages[0].key.remoteJid.replace('@s.whatsapp.net', ''),\n    message: testInput.data.messages[0].message.conversation,\n    instance: testInput.instance\n  },\n  agent_response: agentResponse,\n  processed_at: new Date().toISOString()\n};\n\n// Verificar se o teste foi bem-sucedido\nif (agentResponse.success) {\n  console.log('✅ Teste do agente WhatsApp executado com sucesso!');\n  console.log('📱 Telefone processado:', testResult.input_data.phone);\n  console.log('💬 Mensagem processada:', testResult.input_data.message);\n  \n  if (agentResponse.data) {\n    console.log('🎯 Ação identificada:', agentResponse.data.response_action);\n    console.log('📋 Status do agendamento:', agentResponse.data.new_status);\n    console.log('📞 Mensagem enviada:', agentResponse.data.message_sent);\n  }\n} else {\n  console.log('❌ Teste do agente WhatsApp falhou');\n  console.log('🔍 Detalhes do erro:', agentResponse);\n}\n\nreturn [{\n  json: testResult\n}];"
+      },
+      "id": "analyze-result",
+      "name": "Analisar Resultado",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "automation_logs",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "professional_id": "{{ $json.agent_response.data?.professional_id || 'test' }}",
+            "appointment_id": "{{ $json.agent_response.data?.appointment_id || null }}",
+            "event_type": "whatsapp_agent_test",
+            "status": "{{ $json.test_successful ? 'success' : 'error' }}",
+            "metadata": "{{ JSON.stringify({ test_input: $json.input_data, agent_response: $json.agent_response, test_timestamp: $json.processed_at }) }}",
+            "created_at": "{{ new Date().toISOString() }}"
+          }
+        }
+      },
+      "id": "log-test-result",
+      "name": "Registrar Resultado do Teste",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [880, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook de Teste": {
+      "main": [
+        [
+          {
+            "node": "Preparar Dados de Teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Dados de Teste": {
+      "main": [
+        [
+          {
+            "node": "Chamar Agente WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamar Agente WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Analisar Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analisar Resultado": {
+      "main": [
+        [
+          {
+            "node": "Registrar Resultado do Teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "whatsapp-agent-test-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": ["test", "whatsapp", "agent", "automation"]
+}

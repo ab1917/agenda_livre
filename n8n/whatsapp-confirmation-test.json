@@ -1,0 +1,73 @@
+{
+  "name": "WhatsApp Confirmação - Teste",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp/confirmation",
+        "options": {}
+      },
+      "id": "webhook-confirmation",
+      "name": "Webhook Confirmação",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "whatsapp-confirmation"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log do payload recebido\nconsole.log('📅 [CONFIRMAÇÃO] Webhook recebido:', JSON.stringify($json, null, 2));\n\n// Validação dos dados obrigatórios\nif (!$json.appointment_id) {\n  throw new Error('❌ appointment_id é obrigatório');\n}\n\nif (!$json.number && !$json.client_phone) {\n  throw new Error('❌ Número do cliente é obrigatório (number ou client_phone)');\n}\n\n// Usar number se disponível, senão client_phone\nconst clientPhone = $json.number || $json.client_phone;\n\n// Validação e normalização do telefone\nlet phone = clientPhone.toString().replace(/\\D/g, '');\n\n// Adicionar código do país se necessário\nif (phone.length === 11 && phone.startsWith('11')) {\n  phone = '55' + phone; // 5511999999999\n} else if (phone.length === 10) {\n  phone = '5511' + phone; // 5511999999999\n} else if (phone.length === 11 && !phone.startsWith('55')) {\n  phone = '55' + phone; // 5511999999999\n} else if (phone.length === 13 && phone.startsWith('55')) {\n  // Já está no formato correto\n} else if (phone.length < 10) {\n  throw new Error('❌ Formato de telefone inválido: ' + clientPhone);\n}\n\n// Atualizar o JSON com o telefone normalizado\n$json.client_phone = phone;\n$json.number = phone;\n\nconsole.log('✅ Dados validados com sucesso');\nconsole.log('📱 Telefone normalizado:', phone);\n\nreturn items;"
+      },
+      "id": "validate-data",
+      "name": "Validar Dados",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Simular resposta de sucesso para teste\nconsole.log('✅ Teste de confirmação executado com sucesso');\nconsole.log('📱 Telefone:', $json.client_phone);\nconsole.log('🆔 Agendamento:', $json.appointment_id);\n\nreturn [{\n  json: {\n    success: true,\n    message: 'Confirmação processada com sucesso (TESTE)',\n    appointment_id: $json.appointment_id,\n    phone: $json.client_phone,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "test-response",
+      "name": "Resposta de Teste",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Confirmação": {
+      "main": [
+        [
+          {
+            "node": "Validar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Dados": {
+      "main": [
+        [
+          {
+            "node": "Resposta de Teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1"
+  },
+  "versionId": "1.0",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "whatsapp-confirmation-test",
+  "tags": ["whatsapp", "confirmation", "test"]
+}

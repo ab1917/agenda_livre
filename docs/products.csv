@@ -1,0 +1,5 @@
+id,Name,Type,Date (UTC),Description,Statement Descriptor,Unit Label,Url,Tax Code,test (metadata)
+prod_SdGWocP1r7QJl4,Test Webhook Product,service,2025-07-06 21:20,,,,,,true
+prod_SaiAFnErOi4duO,Plano Super Plus,service,2025-06-30 01:42,"Para empresas sem limites - Agendamentos ilimitados, serviços ilimitados, suporte premium",,,,,
+prod_SaiA8jzrlh7Rg6,Plano Pro,service,2025-06-30 01:42,"Atendimento profissional - 400 agendamentos/mês, 100 serviços, WhatsApp completo",,,,,
+prod_SaiAVVVRnJxYQy,Plano Start,service,2025-06-30 01:42,"Para crescer e automatizar - 100 agendamentos/mês, 10 serviços, automação WhatsApp",,,,,

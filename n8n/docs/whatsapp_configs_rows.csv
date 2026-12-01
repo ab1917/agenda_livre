@@ -1,0 +1,26 @@
+id,professional_id,instance_id,phone_number,is_active,created_at,updated_at,confirmation_delay_minutes,confirmation_enabled,confirmation_template,reminder_enabled,reminder_delay_hours,reminder_template
+6e8baef5-f057-4ea9-a4c8-f31d2cd5f92d,cfa132bd-c693-44ab-9ea0-f9bcb715cdcd,prof_cfa132bd_c693_44ab_9ea0_f9bcb715cdcd,,true,2025-06-24 12:39:36.59079+00,2025-06-24 12:39:44.524+00,5,true,"Olá {clientName}! 👋
+
+Seu agendamento foi confirmado com sucesso!
+
+📅 Data: {date}
+⏰ Horário: {time}
+👨‍⚕️ Profissional: {professionalName}
+🔧 Serviço: {serviceName}
+
+✅ Código de confirmação: {confirmationCode}
+
+Em caso de dúvidas, entre em contato conosco.
+
+Obrigado!",true,24,"Olá {clientName}! 👋
+
+⏰ Este é um lembrete do seu agendamento:
+
+📅 Data: {date}
+⏰ Horário: {time}
+👨‍⚕️ Profissional: {professionalName}
+🔧 Serviço: {serviceName}
+
+Nos vemos em breve!
+
+Em caso de dúvidas ou necessidade de reagendamento, entre em contato conosco."

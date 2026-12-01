@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 Debug QR Code WhatsApp</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .warning { background-color: #fff3cd; border-color: #ffeaa7; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        .log-area {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        .qr-display {
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed #ccc;
+            margin: 10px 0;
+        }
+        .qr-display img {
+            max-width: 300px;
+            max-height: 300px;
+        }
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Debug QR Code WhatsApp</h1>
+        
+        <div class="test-section info">
+            <h3>ℹ️ Informações do Debug</h3>
+            <p>Este teste verifica a conectividade com a Evolution API e testa a geração de QR Code.</p>
+            <p><strong>Evolution API:</strong> https://evo.ab7digital.com.br</p>
+            <p><strong>Instância de Teste:</strong> <span id="test-instance">prof_87aebc36_62b9_4481_bb3b_4b997b8149b2</span></p>
+            <p><strong>Data/Hora:</strong> <span id="test-datetime"></span></p>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Testes de Conectividade</h3>
+            <button onclick="testEvolutionAPI()">Teste Evolution API</button>
+            <button onclick="testInstanceStatus()">Teste Status Instância</button>
+            <button onclick="testQRCodeDirect()">Teste QR Code Direto</button>
+            <button onclick="testQRCodeConnect()">Teste QR Code Connect</button>
+            <button onclick="clearLogs()">Limpar Logs</button>
+        </div>
+
+        <div class="test-section">
+            <h3>📱 Teste Manual de QR Code</h3>
+            <div>
+                <label for="manual-instance">Nome da Instância:</label><br>
+                <input type="text" id="manual-instance" value="prof_87aebc36_62b9_4481_bb3b_4b997b8149b2" placeholder="Digite o nome da instância">
+                <button onclick="generateQRCodeManual()">Gerar QR Code</button>
+            </div>
+            <div class="qr-display" id="qr-display" style="display: none;">
+                <h4>QR Code Gerado:</h4>
+                <div id="qr-content"></div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Logs de Debug</h3>
+            <div class="log-area" id="log-area"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuração da Evolution API
+        const EVOLUTION_CONFIG = {
+            URL: 'https://evo.ab7digital.com.br',
+            KEY: 'ODRlMTk3Y2YtY2VmMS00NzczLWFkYTAtODljM2ZmMDIxZTRj',
+            HEADERS: {
+                'Content-Type': 'application/json',
+                'apikey': 'ODRlMTk3Y2YtY2VmMS00NzczLWFkYTAtODljM2ZmMDIxZTRj',
+                'Accept': 'application/json'
+            }
+        };
+
+        // Função para adicionar logs
+        function addLog(message, type = 'info') {
+            const logArea = document.getElementById('log-area');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}\n`;
+            logArea.textContent += logEntry;
+            logArea.scrollTop = logArea.scrollHeight;
+            console.log(message);
+        }
+
+        // Função para limpar logs
+        function clearLogs() {
+            document.getElementById('log-area').textContent = '';
+            addLog('🧹 Logs limpos');
+        }
+
+        // Teste básico da Evolution API
+        async function testEvolutionAPI() {
+            addLog('🔄 Testando conectividade com Evolution API...');
+            
+            try {
+                const response = await fetch(EVOLUTION_CONFIG.URL, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    addLog('✅ Evolution API está acessível');
+                } else {
+                    addLog(`⚠️ Evolution API respondeu com status: ${response.status}`);
+                }
+            } catch (error) {
+                addLog(`❌ Erro ao conectar com Evolution API: ${error.message}`);
+            }
+        }
+
+        // Teste do status da instância
+        async function testInstanceStatus() {
+            const instanceName = document.getElementById('test-instance').textContent;
+            addLog(`🔄 Testando status da instância: ${instanceName}`);
+            
+            try {
+                const url = `${EVOLUTION_CONFIG.URL}/instance/connectionState/${instanceName}`;
+                addLog(`📡 Fazendo requisição para: ${url}`);
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: EVOLUTION_CONFIG.HEADERS,
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addLog(`✅ Status da instância obtido: ${JSON.stringify(data, null, 2)}`);
+                } else {
+                    const errorText = await response.text();
+                    addLog(`❌ Erro ao obter status: ${response.status} - ${errorText}`);
+                }
+            } catch (error) {
+                addLog(`❌ Erro na requisição de status: ${error.message}`);
+            }
+        }
+
+        // Teste QR Code via endpoint /qrcode
+        async function testQRCodeDirect() {
+            const instanceName = document.getElementById('test-instance').textContent;
+            addLog(`🔄 Testando QR Code direto para: ${instanceName}`);
+            
+            try {
+                const url = `${EVOLUTION_CONFIG.URL}/instance/qrcode/${instanceName}`;
+                addLog(`📡 Fazendo requisição GET para: ${url}`);
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: EVOLUTION_CONFIG.HEADERS,
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addLog(`✅ QR Code obtido via GET: ${JSON.stringify(data, null, 2)}`);
+                    displayQRCode(data);
+                } else {
+                    const errorText = await response.text();
+                    addLog(`❌ Erro ao obter QR Code via GET: ${response.status} - ${errorText}`);
+                }
+            } catch (error) {
+                addLog(`❌ Erro na requisição QR Code GET: ${error.message}`);
+            }
+        }
+
+        // Teste QR Code via endpoint /connect
+        async function testQRCodeConnect() {
+            const instanceName = document.getElementById('test-instance').textContent;
+            addLog(`🔄 Testando QR Code connect para: ${instanceName}`);
+            
+            try {
+                const url = `${EVOLUTION_CONFIG.URL}/instance/connect/${instanceName}`;
+                addLog(`📡 Fazendo requisição POST para: ${url}`);
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: EVOLUTION_CONFIG.HEADERS,
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addLog(`✅ QR Code obtido via POST: ${JSON.stringify(data, null, 2)}`);
+                    displayQRCode(data);
+                } else {
+                    const errorText = await response.text();
+                    addLog(`❌ Erro ao obter QR Code via POST: ${response.status} - ${errorText}`);
+                }
+            } catch (error) {
+                addLog(`❌ Erro na requisição QR Code POST: ${error.message}`);
+            }
+        }
+
+        // Geração manual de QR Code
+        async function generateQRCodeManual() {
+            const instanceName = document.getElementById('manual-instance').value.trim();
+            
+            if (!instanceName) {
+                addLog('❌ Nome da instância não pode estar vazio');
+                return;
+            }
+            
+            addLog(`🔄 Gerando QR Code manual para: ${instanceName}`);
+            
+            // Tenta primeiro o endpoint connect
+            try {
+                const connectUrl = `${EVOLUTION_CONFIG.URL}/instance/connect/${instanceName}`;
+                addLog(`📡 Tentativa 1: POST ${connectUrl}`);
+                
+                const connectResponse = await fetch(connectUrl, {
+                    method: 'POST',
+                    headers: EVOLUTION_CONFIG.HEADERS,
+                    mode: 'cors'
+                });
+                
+                if (connectResponse.ok) {
+                    const data = await connectResponse.json();
+                    addLog(`✅ QR Code obtido via connect`);
+                    displayQRCode(data);
+                    return;
+                }
+            } catch (error) {
+                addLog(`⚠️ Endpoint connect falhou: ${error.message}`);
+            }
+            
+            // Fallback para endpoint qrcode
+            try {
+                const qrcodeUrl = `${EVOLUTION_CONFIG.URL}/instance/qrcode/${instanceName}`;
+                addLog(`📡 Tentativa 2: GET ${qrcodeUrl}`);
+                
+                const qrcodeResponse = await fetch(qrcodeUrl, {
+                    method: 'GET',
+                    headers: EVOLUTION_CONFIG.HEADERS,
+                    mode: 'cors'
+                });
+                
+                if (qrcodeResponse.ok) {
+                    const data = await qrcodeResponse.json();
+                    addLog(`✅ QR Code obtido via qrcode`);
+                    displayQRCode(data);
+                } else {
+                    const errorText = await qrcodeResponse.text();
+                    addLog(`❌ Ambos endpoints falharam. Último erro: ${qrcodeResponse.status} - ${errorText}`);
+                }
+            } catch (error) {
+                addLog(`❌ Erro final: ${error.message}`);
+            }
+        }
+
+        // Função para exibir QR Code
+        function displayQRCode(data) {
+            const qrDisplay = document.getElementById('qr-display');
+            const qrContent = document.getElementById('qr-content');
+            
+            let qrCodeData = null;
+            
+            // Verifica diferentes formatos de resposta
+            if (data && data.qrcode) {
+                qrCodeData = data.qrcode;
+            } else if (data && data.base64) {
+                qrCodeData = data.base64;
+            } else if (data && data.qr) {
+                qrCodeData = data.qr;
+            } else if (typeof data === 'string' && data.startsWith('data:image')) {
+                qrCodeData = data;
+            }
+            
+            if (qrCodeData) {
+                if (qrCodeData.startsWith('data:image')) {
+                    qrContent.innerHTML = `<img src="${qrCodeData}" alt="QR Code WhatsApp">`;
+                } else {
+                    qrContent.innerHTML = `<img src="data:image/png;base64,${qrCodeData}" alt="QR Code WhatsApp">`;
+                }
+                qrDisplay.style.display = 'block';
+                addLog('🎉 QR Code exibido com sucesso!');
+            } else {
+                qrContent.innerHTML = '<p>❌ QR Code não encontrado na resposta</p>';
+                qrDisplay.style.display = 'block';
+                addLog('⚠️ QR Code não encontrado na resposta da API');
+            }
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('test-datetime').textContent = new Date().toLocaleString('pt-BR');
+            addLog('🚀 Debug QR Code WhatsApp iniciado');
+            addLog('💡 Clique nos botões acima para testar a conectividade');
+        });
+    </script>
+</body>
+</html>

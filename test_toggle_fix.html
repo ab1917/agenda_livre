@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Toggle Fix - Você Agenda</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        .warning { background-color: #fff3cd; color: #856404; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover { background-color: #0056b3; }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+            margin: 10px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .state-display {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .before, .after {
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid;
+        }
+        .before {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+        }
+        .after {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .test-case {
+            background-color: #e9ecef;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .log {
+            background-color: #000;
+            color: #00ff00;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Teste de Correção do Toggle - Você Agenda</h1>
+        <p>Verificação da sincronização do estado do toggle de lembretes após as correções</p>
+        
+        <div id="status" class="status info">Inicializando teste...</div>
+    </div>
+    
+    <div class="comparison">
+        <div class="before">
+            <h3>❌ ANTES (Problema)</h3>
+            <p><strong>Comportamento:</strong></p>
+            <ul>
+                <li>Switch usava apenas <code>settings?.isActive</code></li>
+                <li>Estado local não era atualizado imediatamente</li>
+                <li>Toggle parecia "travado" durante operações</li>
+                <li>Inconsistência entre UI e estado real</li>
+            </ul>
+            
+            <div class="test-case">
+                <strong>Código Anterior:</strong>
+                <pre>checked={settings?.isActive ?? false}</pre>
+            </div>
+        </div>
+        
+        <div class="after">
+            <h3>✅ DEPOIS (Corrigido)</h3>
+            <p><strong>Melhorias:</strong></p>
+            <ul>
+                <li>Switch usa <code>formData.isActive</code> primeiro</li>
+                <li>Estado local atualizado imediatamente</li>
+                <li>Feedback visual instantâneo</li>
+                <li>Rollback em caso de erro</li>
+            </ul>
+            
+            <div class="test-case">
+                <strong>Código Corrigido:</strong>
+                <pre>checked={formData.isActive ?? settings?.isActive ?? false}</pre>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h3>🧪 Simulação de Comportamento</h3>
+        
+        <div class="state-display">
+            <h4>Estado Simulado:</h4>
+            <div id="simulatedState">
+                <strong>settings.isActive:</strong> <span id="settingsState">false</span><br>
+                <strong>formData.isActive:</strong> <span id="formDataState">false</span><br>
+                <strong>Switch checked:</strong> <span id="switchState">false</span>
+            </div>
+        </div>
+        
+        <div>
+            <h4>Teste de Toggle:</h4>
+            <label class="toggle-switch">
+                <input type="checkbox" id="testToggle">
+                <span class="slider"></span>
+            </label>
+            <span id="toggleLabel">Desativado</span>
+        </div>
+        
+        <div>
+            <button onclick="simulateToggle(true)">✅ Simular Ativação</button>
+            <button onclick="simulateToggle(false)">❌ Simular Desativação</button>
+            <button onclick="simulateError()">⚠️ Simular Erro</button>
+            <button onclick="resetSimulation()">🔄 Reset</button>
+        </div>
+        
+        <div class="log" id="log"></div>
+    </div>
+    
+    <div class="container">
+        <h3>📋 Checklist de Verificação</h3>
+        <div id="checklist">
+            <div class="test-case">
+                <input type="checkbox" id="check1"> 
+                <label for="check1">Switch responde imediatamente ao clique</label>
+            </div>
+            <div class="test-case">
+                <input type="checkbox" id="check2"> 
+                <label for="check2">Estado visual sincronizado com estado interno</label>
+            </div>
+            <div class="test-case">
+                <input type="checkbox" id="check3"> 
+                <label for="check3">Rollback funciona em caso de erro</label>
+            </div>
+            <div class="test-case">
+                <input type="checkbox" id="check4"> 
+                <label for="check4">Não há "travamento" durante operações</label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado simulado
+        let simulatedState = {
+            settings: { isActive: false },
+            formData: { isActive: false },
+            isLoading: false
+        };
+        
+        // Função de log
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('log');
+            const color = {
+                'info': '#00ff00',
+                'error': '#ff0000',
+                'warning': '#ffff00',
+                'success': '#00ff00'
+            }[type] || '#00ff00';
+            
+            logElement.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        // Atualizar UI
+        function updateUI() {
+            document.getElementById('settingsState').textContent = simulatedState.settings.isActive;
+            document.getElementById('formDataState').textContent = simulatedState.formData.isActive;
+            
+            // Simular a lógica corrigida: formData.isActive ?? settings.isActive ?? false
+            const switchChecked = simulatedState.formData.isActive ?? simulatedState.settings.isActive ?? false;
+            document.getElementById('switchState').textContent = switchChecked;
+            document.getElementById('testToggle').checked = switchChecked;
+            document.getElementById('toggleLabel').textContent = switchChecked ? 'Ativado' : 'Desativado';
+        }
+        
+        // Simular toggle (comportamento corrigido)
+        async function simulateToggle(newState) {
+            log(`🔄 Iniciando toggle para: ${newState ? 'ATIVO' : 'INATIVO'}`, 'info');
+            
+            // 1. Atualizar formData imediatamente (novo comportamento)
+            simulatedState.formData.isActive = newState;
+            log(`✅ formData.isActive atualizado para: ${newState}`, 'success');
+            updateUI();
+            
+            // 2. Simular chamada para backend
+            simulatedState.isLoading = true;
+            log('📡 Enviando para backend...', 'info');
+            
+            try {
+                // Simular delay de rede
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Simular sucesso (90% das vezes)
+                if (Math.random() > 0.1) {
+                    simulatedState.settings.isActive = newState;
+                    log(`✅ Backend atualizado: settings.isActive = ${newState}`, 'success');
+                } else {
+                    throw new Error('Erro simulado do backend');
+                }
+            } catch (error) {
+                log(`❌ Erro: ${error.message}`, 'error');
+                // Rollback do formData
+                simulatedState.formData.isActive = !newState;
+                log(`🔄 Rollback: formData.isActive revertido para ${!newState}`, 'warning');
+            } finally {
+                simulatedState.isLoading = false;
+                updateUI();
+            }
+        }
+        
+        // Simular erro
+        async function simulateError() {
+            log('⚠️ Simulando cenário de erro...', 'warning');
+            const currentState = simulatedState.formData.isActive;
+            
+            // Tentar toggle que vai falhar
+            simulatedState.formData.isActive = !currentState;
+            updateUI();
+            log(`🔄 formData alterado para: ${!currentState}`, 'info');
+            
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // Simular erro
+            log('❌ Erro simulado do backend!', 'error');
+            simulatedState.formData.isActive = currentState; // Rollback
+            log(`🔄 Rollback executado: ${currentState}`, 'warning');
+            updateUI();
+        }
+        
+        // Reset simulação
+        function resetSimulation() {
+            simulatedState = {
+                settings: { isActive: false },
+                formData: { isActive: false },
+                isLoading: false
+            };
+            updateUI();
+            document.getElementById('log').innerHTML = '';
+            log('🔄 Simulação resetada', 'info');
+        }
+        
+        // Event listener para toggle manual
+        document.getElementById('testToggle').addEventListener('change', function(e) {
+            simulateToggle(e.target.checked);
+        });
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🧪 Teste de correção do toggle iniciado', 'info');
+            updateUI();
+            
+            // Marcar status como pronto
+            document.getElementById('status').className = 'status success';
+            document.getElementById('status').textContent = '✅ Teste pronto - Correções implementadas';
+        });
+    </script>
+</body>
+</html>

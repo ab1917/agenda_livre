@@ -1,0 +1,874 @@
+{
+  "name": "WhatsApp - Agente Unificado com Lembretes e Respostas",
+  "nodes": [
+    {
+      "parameters": {
+        "interval": 10,
+        "unit": "minutes"
+      },
+      "id": "interval-trigger",
+      "name": "Executar a cada 10 minutos",
+      "type": "n8n-nodes-base.interval",
+      "typeVersion": 1,
+      "position": [-2200, 100]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log do início da execução\nconsole.log('🔄 [LEMBRETE AUTOMÁTICO] Iniciando verificação de agendamentos...')\nconsole.log('⏰ Timestamp:', new Date().toISOString())\n\nreturn [{\n  json: {\n    execution_id: $execution.id,\n    started_at: new Date().toISOString()\n  }\n}]"
+      },
+      "id": "init-execution",
+      "name": "Inicializar Execução",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [-1980, 100]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "reminder_settings",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "is_active",
+              "condition": "eq",
+              "keyValue": "true"
+            }
+          ]
+        }
+      },
+      "id": "get-reminder-settings",
+      "name": "Buscar Configurações de Lembrete",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-1760, 100],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Processar configurações de lembrete por profissional\nconst configs = $input.all()\n\nif (!configs || configs.length === 0) {\n  console.log('ℹ️ Nenhuma configuração de lembrete ativa encontrada')\n  return []\n}\n\nconsole.log(`📋 Encontradas ${configs.length} configurações de lembrete ativas`)\n\n// Processar cada configuração\nconst processedConfigs = []\n\nfor (const item of configs) {\n  const config = item.json\n  \n  if (!config.professional_id || !config.reminder_times) {\n    console.log(`⚠️ Configuração inválida para profissional ${config.professional_id}`)\n    continue\n  }\n  \n  // Parse dos horários de lembrete\n  let reminderTimes = []\n  try {\n    reminderTimes = typeof config.reminder_times === 'string' ? \n      JSON.parse(config.reminder_times) : config.reminder_times\n  } catch (e) {\n    console.log(`❌ Erro ao processar reminder_times para profissional ${config.professional_id}:`, e.message)\n    continue\n  }\n  \n  if (!Array.isArray(reminderTimes) || reminderTimes.length === 0) {\n    console.log(`⚠️ Nenhum horário de lembrete configurado para profissional ${config.professional_id}`)\n    continue\n  }\n  \n  console.log(`✅ Profissional ${config.professional_id}: ${reminderTimes.length} lembretes configurados`)\n  \n  processedConfigs.push({\n    json: {\n      ...config,\n      reminder_times: reminderTimes\n    }\n  })\n}\n\nconsole.log(`🎯 ${processedConfigs.length} configurações válidas para processar`)\n\nreturn processedConfigs"
+      },
+      "id": "process-configs",
+      "name": "Processar Configurações",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [-1540, 100]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "appointments",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "professional_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Processar Configurações').first().json.professional_id }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "neq",
+              "keyValue": "cancelled"
+            },
+            {
+              "keyName": "appointment_date",
+              "condition": "gte",
+              "keyValue": "={{ new Date().toISOString().split('T')[0] }}"
+            }
+          ]
+        },
+        "select": "*"
+      },
+      "id": "get-appointments",
+      "name": "Buscar Agendamentos por Profissional",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-1320, 100],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Filtrar agendamentos que precisam de lembrete\nconst config = $('Processar Configurações').first().json\nconst appointments = $input.all()\n\nif (!appointments || appointments.length === 0) {\n  console.log(`ℹ️ Nenhum agendamento encontrado para profissional ${config.professional_id}`)\n  return []\n}\n\nconst now = new Date()\nconst appointmentsToProcess = []\n\nfor (const item of appointments) {\n  const appointment = item.json\n  \n  if (!appointment.id || !appointment.appointment_date || !appointment.appointment_time || !appointment.client_phone) {\n    continue\n  }\n  \n  const appointmentDateTime = new Date(appointment.appointment_date + 'T' + appointment.appointment_time)\n  const hoursUntil = (appointmentDateTime - now) / (1000 * 60 * 60)\n  \n  if (hoursUntil < -1 || hoursUntil > 168) {\n    continue\n  }\n  \n  let reminderConfigs = config.reminder_times\n  if (Array.isArray(reminderConfigs) && reminderConfigs.length > 0) {\n    if (typeof reminderConfigs[0] === 'number') {\n      reminderConfigs = reminderConfigs.map(minutes => ({\n        hours_before: minutes / 60,\n        type: 'default',\n        message_template: null\n      }))\n    }\n  }\n  \n  for (const reminderConfig of reminderConfigs) {\n    const reminderHours = reminderConfig.hours_before || reminderConfig\n    const reminderType = reminderConfig.type || 'default'\n    const timeDiff = Math.abs(hoursUntil - reminderHours)\n    \n    const shouldSend = (\n      timeDiff <= 3.0 ||\n      (reminderHours >= 24 && hoursUntil <= reminderHours && hoursUntil >= (reminderHours - 12)) ||\n      (reminderHours < 24 && hoursUntil <= (reminderHours + 1) && hoursUntil >= (reminderHours - 1))\n    )\n    \n    if (shouldSend) {\n      appointmentsToProcess.push({\n        json: {\n          ...appointment,\n          config: config,\n          reminder: {\n            hours_before: reminderHours,\n            type: reminderType,\n            message_template: reminderConfig.message_template || config.default_message_template\n          },\n          hours_until: hoursUntil,\n          reminder_time: now.toISOString(),\n          reminder_key: `${appointment.id}_${reminderHours}h_${reminderType}`\n        }\n      })\n    }\n  }\n}\n\nconsole.log(`🎯 ${appointmentsToProcess.length} lembretes para enviar`)\nreturn appointmentsToProcess"
+      },
+      "id": "filter-reminders",
+      "name": "Filtrar Agendamentos para Lembrete",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [-1100, 100]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "whatsapp_connections",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "professional_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.professional_id }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "connected"
+            }
+          ]
+        }
+      },
+      "id": "get-whatsapp-connection",
+      "name": "Buscar Conexão WhatsApp",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-880, 100],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Preparar mensagem de lembrete personalizada\nconst appointment = $('Filtrar Agendamentos para Lembrete').first().json\nconst connection = $('Buscar Conexão WhatsApp').first().json\n\nif (!connection || connection.status !== 'connected') {\n  console.log(`❌ WhatsApp não conectado para profissional ${appointment.professional_id}`)\n  return []\n}\n\nconst appointmentDate = new Date(appointment.appointment_date)\nconst weekdays = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado']\nconst months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']\n\nconst formattedDate = {\n  weekday: weekdays[appointmentDate.getDay()],\n  day: appointmentDate.getDate().toString().padStart(2, '0'),\n  month: months[appointmentDate.getMonth()],\n  year: appointmentDate.getFullYear()\n}\n\nconst hoursUntil = Math.round(appointment.hours_until)\nconst daysUntil = Math.floor(hoursUntil / 24)\n\nconst currentHour = new Date().getHours()\nlet greeting = 'Olá'\nif (currentHour < 12) {\n  greeting = 'Bom dia'\n} else if (currentHour < 18) {\n  greeting = 'Boa tarde'\n} else {\n  greeting = 'Boa noite'\n}\n\nlet messageTemplate = appointment.reminder.message_template\n\nif (!messageTemplate) {\n  if (appointment.reminder.type === 'urgent') {\n    messageTemplate = `🚨 *LEMBRETE URGENTE*\\n\\n${greeting} {clientName}! 👋\\n\\nSeu agendamento é em poucas horas:\\n\\n📅 *Data:* {weekday}, {day} de {month}\\n⏰ *Horário:* {time}\\n\\n⚠️ *Faltam apenas {hoursUntil} horas!*\\n\\nPor favor, confirme sua presença:\\n✅ *CONFIRMO*\\n❌ *CANCELAR*\\n\\nObrigado! 😊`\n  } else if (appointment.reminder.type === 'followup') {\n    messageTemplate = `📞 *Confirmação de Agendamento*\\n\\n${greeting} {clientName}! 👋\\n\\nGostaríamos de confirmar seu agendamento:\\n\\n📅 *Data:* {weekday}, {day} de {month}\\n⏰ *Horário:* {time}\\n\\nPor favor, responda:\\n✅ *SIM* - para confirmar\\n❌ *NÃO* - para cancelar\\n📅 *REAGENDAR* - para remarcar\\n\\nAguardamos sua confirmação! 😊`\n  } else {\n    messageTemplate = `⏰ *Lembrete de Agendamento*\\n\\n${greeting} {clientName}! 👋\\n\\nLembramos que você tem um agendamento marcado:\\n\\n📅 *Data:* {weekday}, {day} de {month} de {year}\\n⏰ *Horário:* {time}\\n\\n${daysUntil > 0 ? `📆 Faltam *${daysUntil} dia(s)* para seu agendamento.` : '🚨 Seu agendamento é *hoje*!'}\\n\\nPor favor, confirme sua presença respondendo:\\n✅ *SIM* - para confirmar\\n❌ *CANCELAR* - para cancelar\\n📅 *REAGENDAR* - para remarcar\\n\\nObrigado! 😊`\n  }\n}\n\nlet message = messageTemplate\n  .replace(/{clientName}/g, appointment.client_name || 'Cliente')\n  .replace(/{weekday}/g, formattedDate.weekday)\n  .replace(/{day}/g, formattedDate.day)\n  .replace(/{month}/g, formattedDate.month)\n  .replace(/{year}/g, formattedDate.year)\n  .replace(/{time}/g, appointment.appointment_time)\n  .replace(/{hoursUntil}/g, hoursUntil.toString())\n  .replace(/{daysUntil}/g, daysUntil.toString())\n  .replace(/{appointmentCode}/g, appointment.id.substring(0, 8))\n  .replace(/{greeting}/g, greeting)\n  .replace(/{reminderType}/g, appointment.reminder.type)\n\nlet normalizedPhone = appointment.client_phone\nif (normalizedPhone && !normalizedPhone.includes('@')) {\n  normalizedPhone = normalizedPhone.replace(/\\D/g, '')\n  if (!normalizedPhone.startsWith('55')) {\n    if (normalizedPhone.length === 11) {\n      normalizedPhone = '55' + normalizedPhone\n    }\n  }\n}\n\nreturn [{\n  json: {\n    instanceName: connection.instance_name,\n    phone: normalizedPhone,\n    message: message,\n    appointment_id: appointment.id,\n    professional_id: appointment.professional_id,\n    client_name: appointment.client_name,\n    reminder_key: appointment.reminder_key,\n    reminder_type: appointment.reminder.type,\n    hours_before: appointment.reminder.hours_before,\n    sent_at: new Date().toISOString()\n  }\n}]"
+      },
+      "id": "prepare-reminder-message",
+      "name": "Preparar Mensagem de Lembrete",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [-660, 100]
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $json.instanceName }}",
+        "remoteJid": "={{ $json.phone }}",
+        "messageText": "={{ $json.message }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [-440, 100],
+      "id": "send-reminder",
+      "name": "Enviar Lembrete",
+      "credentials": {
+        "evolutionApi": {
+          "id": "WNT0x7Xdd9DnjGtk",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "reminder_tracking",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "appointment_id",
+              "fieldValue": "={{ $('Preparar Mensagem de Lembrete').first().json.appointment_id }}"
+            },
+            {
+              "fieldId": "client_phone",
+              "fieldValue": "={{ $('Preparar Mensagem de Lembrete').first().json.phone }}"
+            },
+            {
+              "fieldId": "client_name",
+              "fieldValue": "={{ $('Preparar Mensagem de Lembrete').first().json.client_name }}"
+            },
+            {
+              "fieldId": "instance_name",
+              "fieldValue": "={{ $('Preparar Mensagem de Lembrete').first().json.instanceName }}"
+            },
+            {
+              "fieldId": "reminder_key",
+              "fieldValue": "={{ $('Preparar Mensagem de Lembrete').first().json.reminder_key }}"
+            },
+            {
+              "fieldId": "reminder_type",
+              "fieldValue": "={{ $('Preparar Mensagem de Lembrete').first().json.reminder_type }}"
+            },
+            {
+              "fieldId": "hours_before",
+              "fieldValue": "={{ $('Preparar Mensagem de Lembrete').first().json.hours_before }}"
+            },
+            {
+              "fieldId": "sent_at",
+              "fieldValue": "={{ $('Preparar Mensagem de Lembrete').first().json.sent_at }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "sent"
+            },
+            {
+              "fieldId": "awaiting_response",
+              "fieldValue": true
+            }
+          ]
+        }
+      },
+      "id": "track-reminder",
+      "name": "Registrar Lembrete Enviado",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-220, 100],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-unified-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-response",
+      "name": "Webhook WhatsApp Resposta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [-2200, 400]
+    },
+    {
+      "parameters": {
+        "functionCode": "const webhookData = $input.first().json;\nconsole.log('📱 [WEBHOOK] Dados recebidos:', JSON.stringify(webhookData, null, 2));\n\n// Verificar se é uma notificação de lembrete enviado\nif (webhookData.type === 'reminder_sent') {\n  console.log('🔔 [REMINDER] Notificação de lembrete enviado recebida');\n  \n  return [{\n    json: {\n      type: 'reminder_sent',\n      appointment_id: webhookData.appointment_id,\n      client_phone: webhookData.client_phone,\n      client_name: webhookData.client_name,\n      instance_name: webhookData.instance_name,\n      reminder_key: webhookData.reminder_key,\n      reminder_type: webhookData.reminder_type,\n      hours_before: webhookData.hours_before,\n      sent_at: webhookData.sent_at,\n      processedAt: new Date().toISOString()\n    }\n  }];\n}\n\n// Processar mensagem normal do WhatsApp\nlet messageData = {};\nlet messageText = '';\nlet senderPhone = '';\nlet instanceName = '';\n\nif (webhookData.data) {\n  const data = webhookData.data;\n  messageText = data.message?.text?.text || data.message?.conversation || data.text || '';\n  senderPhone = data.key?.remoteJid || data.remoteJid || data.from || '';\n  instanceName = data.instanceName || webhookData.instanceName || 'default';\n  messageData = data;\n} else if (webhookData.message) {\n  messageText = webhookData.message.text?.text || webhookData.message.conversation || webhookData.text || '';\n  senderPhone = webhookData.key?.remoteJid || webhookData.remoteJid || webhookData.from || '';\n  instanceName = webhookData.instanceName || 'default';\n  messageData = webhookData;\n} else {\n  messageText = webhookData.text || webhookData.message || '';\n  senderPhone = webhookData.from || webhookData.phone || '';\n  instanceName = webhookData.instanceName || 'default';\n  messageData = webhookData;\n}\n\nif (senderPhone) {\n  senderPhone = senderPhone.replace('@s.whatsapp.net', '').replace('@c.us', '').replace(/\\D/g, '');\n  if (!senderPhone.startsWith('55') && senderPhone.length >= 10) {\n    senderPhone = '55' + senderPhone;\n  }\n}\n\nmessageText = messageText.trim().toLowerCase();\n\nif (!senderPhone || !messageText) {\n  console.log('❌ [ERROR] Dados incompletos recebidos');\n  return [{\n    json: {\n      error: 'Dados incompletos',\n      senderPhone: senderPhone,\n      messageText: messageText,\n      instanceName: instanceName\n    }\n  }];\n}\n\nconst isAutoReply = (\n  messageText.includes('mensagem automática') ||\n  messageText.includes('automatic') ||\n  messageText.includes('bot') ||\n  senderPhone.includes('bot')\n);\n\nif (isAutoReply) {\n  console.log('🤖 [SKIP] Mensagem automática detectada, ignorando');\n  return [];\n}\n\nreturn [{\n  json: {\n    type: 'client_message',\n    senderPhone: senderPhone,\n    messageText: messageText,\n    instanceName: instanceName,\n    originalData: messageData,\n    receivedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "process-webhook",
+      "name": "Processar Mensagem WhatsApp",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [-1980, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "reminder-sent",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "reminder_sent",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "client-message",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "client_message",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch-message-type",
+      "name": "Switch - Tipo de Mensagem",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [-1760, 400]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "appointments",
+        "matchType": "anyFilter",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "client_phone",
+              "condition": "like",
+              "keyValue": "={{ $json.senderPhone }}"
+            },
+            {
+              "keyName": "client_phone",
+              "condition": "like",
+              "keyValue": "={{ $json.senderPhone.slice(-11) }}"
+            },
+            {
+              "keyName": "client_phone",
+              "condition": "like",
+              "keyValue": "={{ $json.senderPhone.slice(-10) }}"
+            }
+          ]
+        },
+        "select": "*",
+        "sort": {
+          "sortFields": [
+            {
+              "fieldName": "appointment_date",
+              "order": "DESC"
+            }
+          ]
+        }
+      },
+      "id": "get-client-appointments",
+      "name": "Buscar Agendamentos do Cliente",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-1540, 500],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "const messageData = $('Processar Mensagem WhatsApp').first().json;\nconst appointments = $input.all();\n\nif (appointments.length === 0) {\n  return [{\n    json: {\n      ...messageData,\n      appointments: [],\n      hasRelevantAppointments: false\n    }\n  }];\n}\n\nconst now = new Date();\nconst thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\n\nconst relevantAppointments = appointments.filter(item => {\n  const appointment = item.json;\n  const appointmentDate = new Date(appointment.appointment_date + 'T' + appointment.appointment_time);\n  \n  return (\n    (appointmentDate >= now && appointmentDate <= thirtyDaysFromNow && appointment.status !== 'cancelled') ||\n    (appointmentDate >= sevenDaysAgo && appointmentDate <= now)\n  );\n});\n\nrelevantAppointments.sort((a, b) => {\n  const dateA = new Date(a.json.appointment_date + 'T' + a.json.appointment_time);\n  const dateB = new Date(b.json.appointment_date + 'T' + b.json.appointment_time);\n  return dateA - dateB;\n});\n\nreturn [{\n  json: {\n    ...messageData,\n    appointments: relevantAppointments.map(item => item.json),\n    hasRelevantAppointments: relevantAppointments.length > 0,\n    totalAppointments: appointments.length,\n    relevantCount: relevantAppointments.length\n  }\n}];"
+      },
+      "id": "filter-relevant-appointments",
+      "name": "Filtrar Agendamentos Relevantes",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [-1320, 500]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "value": "deepseek-chat",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Você é um assistente especializado em processar respostas de clientes sobre agendamentos. Sua função é analisar a mensagem do cliente e identificar a INTENÇÃO principal: CONFIRMAR: Cliente confirma o agendamento (palavras como: sim, confirmo, ok, vou, estarei lá, confirmar, etc.) CANCELAR: Cliente quer cancelar (palavras como: cancelar, não posso, não vou, desmarcar, etc.) REAGENDAR: Cliente quer remarcar (palavras como: reagendar, remarcar, mudar data, outro horário, etc.) DUVIDA: Cliente tem dúvidas ou não entendeu INDEFINIDO: Não conseguiu identificar a intenção. RESPONDA APENAS COM UM JSON VÁLIDO: {\"intention\": \"CONFIRMAR|CANCELAR|REAGENDAR|DUVIDA|INDEFINIDO\", \"confidence\": 0.95, \"reason\": \"Explicação da análise\", \"suggestedResponse\": \"Sugestão de resposta ao cliente\"}"
+            },
+            {
+              "role": "user",
+              "content": "Mensagem do cliente: \"{{ $json.messageText }}\" Agendamentos encontrados: {{ $json.relevantCount }} {{ $json.hasRelevantAppointments ? 'Próximo agendamento: ' + $json.appointments[0].appointment_date + ' às ' + $json.appointments[0].appointment_time : 'Nenhum agendamento próximo encontrado' }} Analise a intenção do cliente."
+            }
+          ]
+        },
+        "model": "deepseek-chat",
+        "options": {
+          "temperature": 0.1,
+          "maxTokens": 200,
+          "responseFormat": "json_object"
+        }
+      },
+      "id": "ai-analyze-intention",
+      "name": "IA - Analisar Intenção",
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [-1100, 500],
+      "credentials": {
+        "deepSeekApi": {
+          "id": "your-deepseek-credential-id",
+          "name": "DeepSeek API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "const previousData = $('Filtrar Agendamentos Relevantes').first().json;\nconst aiResponse = $input.first().json.choices[0].message.content;\n\ntry {\n  let cleanResponse = aiResponse;\n  if (aiResponse.includes('```json')) {\n    cleanResponse = aiResponse.split('```json')[1].split('```')[0];\n  } else if (aiResponse.includes('```')) {\n    cleanResponse = aiResponse.split('```')[1].split('```')[0];\n  }\n  \n  const analysis = JSON.parse(cleanResponse.trim());\n  \n  if (!analysis.intention || !['CONFIRMAR', 'CANCELAR', 'REAGENDAR', 'DUVIDA', 'INDEFINIDO'].includes(analysis.intention)) {\n    throw new Error('Intenção inválida: ' + analysis.intention);\n  }\n  \n  let targetAppointment = null;\n  if (previousData.hasRelevantAppointments && previousData.appointments.length > 0) {\n    targetAppointment = previousData.appointments.find(apt => {\n      const aptDate = new Date(apt.appointment_date + 'T' + apt.appointment_time);\n      return aptDate >= new Date() && apt.status !== 'cancelled';\n    }) || previousData.appointments[0];\n  }\n  \n  return [{\n    json: {\n      ...previousData,\n      analysis: analysis,\n      targetAppointment: targetAppointment,\n      processedAt: new Date().toISOString()\n    }\n  }];\n  \n} catch (error) {\n  const messageText = previousData.messageText.toLowerCase();\n  let intention = 'INDEFINIDO';\n  \n  if (messageText.includes('sim') || messageText.includes('confirmo') || messageText.includes('✅') || messageText.includes('ok')) {\n    intention = 'CONFIRMAR';\n  } else if (messageText.includes('não') || messageText.includes('cancelar') || messageText.includes('❌')) {\n    intention = 'CANCELAR';\n  } else if (messageText.includes('reagendar') || messageText.includes('remarcar') || messageText.includes('📅')) {\n    intention = 'REAGENDAR';\n  } else if (messageText.includes('?') || messageText.includes('duvida')) {\n    intention = 'DUVIDA';\n  }\n  \n  return [{\n    json: {\n      ...previousData,\n      analysis: {\n        intention: intention,\n        confidence: 0.7,\n        reason: 'Análise de fallback - erro na IA',\n        suggestedResponse: 'Obrigado pela sua resposta!'\n      },\n      targetAppointment: previousData.appointments?.[0] || null,\n      error: error.message,\n      processedAt: new Date().toISOString()\n    }\n  }];\n}"
+      },
+      "id": "process-ai-analysis",
+      "name": "Processar Análise da IA",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [-880, 500]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.analysis.intention }}",
+              "rightValue": "CONFIRMAR",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              }
+            },
+            {
+              "id": "2",
+              "leftValue": "={{ $json.analysis.intention }}",
+              "rightValue": "CANCELAR",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              }
+            },
+            {
+              "id": "3",
+              "leftValue": "={{ $json.analysis.intention }}",
+              "rightValue": "REAGENDAR",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "check-update-needed",
+      "name": "Verificar se Precisa Atualizar BD",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-660, 500]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.targetAppointment.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "={{ $json.analysis.intention === 'CONFIRMAR' ? 'confirmed' : ($json.analysis.intention === 'CANCELAR' ? 'cancelled' : 'pending_reschedule') }}"
+            },
+            {
+              "fieldId": "client_response",
+              "fieldValue": "={{ $json.messageText }}"
+            },
+            {
+              "fieldId": "response_received_at",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            },
+            {
+              "fieldId": "updated_at",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            }
+          ]
+        }
+      },
+      "id": "update-appointment-status",
+      "name": "Atualizar Status do Agendamento",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [-440, 400],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = $('Processar Análise da IA').first().json;\n\nlet responseMessage = '';\nconst clientName = data.targetAppointment?.client_name || 'Cliente';\n\nswitch (data.analysis.intention) {\n  case 'CONFIRMAR':\n    if (data.targetAppointment) {\n      const appointmentDate = new Date(data.targetAppointment.appointment_date + 'T' + data.targetAppointment.appointment_time);\n      const formattedDate = appointmentDate.toLocaleDateString('pt-BR');\n      const formattedTime = data.targetAppointment.appointment_time;\n      \n      responseMessage = `✅ *Agendamento Confirmado!*\\n\\nObrigado ${clientName}! 😊\\n\\nSeu agendamento está confirmado para:\\n📅 *${formattedDate}*\\n⏰ *${formattedTime}*\\n\\nNos vemos em breve! 👋`;\n    } else {\n      responseMessage = `✅ Obrigado pela confirmação ${clientName}! Seu agendamento está confirmado. 😊`;\n    }\n    break;\n    \n  case 'CANCELAR':\n    responseMessage = `❌ *Agendamento Cancelado*\\n\\nSeu agendamento foi cancelado com sucesso ${clientName}.\\n\\nSe precisar reagendar, entre em contato conosco! 📞\\n\\nObrigado! 😊`;\n    break;\n    \n  case 'REAGENDAR':\n    responseMessage = `📅 *Reagendamento Solicitado*\\n\\nEntendemos que você precisa reagendar ${clientName}.\\n\\nEm breve entraremos em contato para encontrar um novo horário que funcione para você! 📞\\n\\nObrigado pela compreensão! 😊`;\n    break;\n    \n  case 'DUVIDA':\n    responseMessage = `❓ *Estamos aqui para ajudar!*\\n\\nOlá ${clientName}! 👋\\n\\nRecebemos sua mensagem e em breve um de nossos atendentes entrará em contato para esclarecer suas dúvidas.\\n\\nObrigado! 😊`;\n    break;\n    \n  default:\n    responseMessage = `📱 *Mensagem Recebida*\\n\\nOlá ${clientName}! 👋\\n\\nRecebemos sua mensagem e em breve retornaremos o contato.\\n\\nObrigado! 😊`;\n}\n\nreturn [{\n  json: {\n    ...data,\n    responseMessage: responseMessage\n  }\n}];"
+      },
+      "id": "prepare-response",
+      "name": "Preparar Resposta para Cliente",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [-220, 400]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "whatsapp_connections",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "professional_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.targetAppointment?.professional_id }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "connected"
+            }
+          ]
+        }
+      },
+      "id": "get-response-connection",
+      "name": "Buscar Conexão WhatsApp para Resposta",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [0, 400],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $('Buscar Conexão WhatsApp para Resposta').first().json.instance_name }}",
+        "remoteJid": "={{ $('Preparar Resposta para Cliente').first().json.senderPhone }}",
+        "messageText": "={{ $('Preparar Resposta para Cliente').first().json.responseMessage }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [220, 400],
+      "id": "send-response",
+      "name": "Enviar Resposta WhatsApp",
+      "credentials": {
+        "evolutionApi": {
+          "id": "WNT0x7Xdd9DnjGtk",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "automation_logs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "instance_name",
+              "fieldValue": "={{ $('Preparar Resposta para Cliente').first().json.instanceName }}"
+            },
+            {
+              "fieldId": "event_type",
+              "fieldValue": "CLIENT_RESPONSE_PROCESSED"
+            },
+            {
+              "fieldId": "event_data",
+              "fieldValue": "={{ JSON.stringify({ appointment_id: $('Preparar Resposta para Cliente').first().json.targetAppointment?.id, client_phone: $('Preparar Resposta para Cliente').first().json.senderPhone, message: $('Preparar Resposta para Cliente').first().json.messageText, intention: $('Preparar Resposta para Cliente').first().json.analysis.intention, confidence: $('Preparar Resposta para Cliente').first().json.analysis.confidence, response_sent: true }) }}"
+            },
+            {
+              "fieldId": "professional_id",
+              "fieldValue": "={{ $('Preparar Resposta para Cliente').first().json.targetAppointment?.professional_id }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "success"
+            },
+            {
+              "fieldId": "metadata",
+              "fieldValue": "={{ JSON.stringify({ analysis: $('Preparar Resposta para Cliente').first().json.analysis, appointments_found: $('Preparar Resposta para Cliente').first().json.relevantCount, response_time: new Date().toISOString() }) }}"
+            }
+          ]
+        }
+      },
+      "id": "log-response",
+      "name": "Registrar Log da Resposta",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [440, 400],
+      "credentials": {
+        "supabaseApi": {
+          "id": "FoKUnJjgTA6qUcn7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "options": {}
+      },
+      "id": "respond-webhook",
+      "name": "Responder ao Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [660, 400]
+    }
+  ],
+  "connections": {
+    "Executar a cada 10 minutos": {
+      "main": [
+        [
+          {
+            "node": "Inicializar Execução",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inicializar Execução": {
+      "main": [
+        [
+          {
+            "node": "Buscar Configurações de Lembrete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Configurações de Lembrete": {
+      "main": [
+        [
+          {
+            "node": "Processar Configurações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Configurações": {
+      "main": [
+        [
+          {
+            "node": "Buscar Agendamentos por Profissional",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Agendamentos por Profissional": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Agendamentos para Lembrete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Agendamentos para Lembrete": {
+      "main": [
+        [
+          {
+            "node": "Buscar Conexão WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Conexão WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Preparar Mensagem de Lembrete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Mensagem de Lembrete": {
+      "main": [
+        [
+          {
+            "node": "Enviar Lembrete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Lembrete": {
+      "main": [
+        [
+          {
+            "node": "Registrar Lembrete Enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook WhatsApp Resposta": {
+      "main": [
+        [
+          {
+            "node": "Processar Mensagem WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Mensagem WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Switch - Tipo de Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch - Tipo de Mensagem": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Buscar Agendamentos do Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Agendamentos do Cliente": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Agendamentos Relevantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Agendamentos Relevantes": {
+      "main": [
+        [
+          {
+            "node": "IA - Analisar Intenção",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA - Analisar Intenção": {
+      "main": [
+        [
+          {
+            "node": "Processar Análise da IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Análise da IA": {
+      "main": [
+        [
+          {
+            "node": "Verificar se Precisa Atualizar BD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar se Precisa Atualizar BD": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Status do Agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar Resposta para Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Status do Agendamento": {
+      "main": [
+        [
+          {
+            "node": "Preparar Resposta para Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Resposta para Cliente": {
+      "main": [
+        [
+          {
+            "node": "Buscar Conexão WhatsApp para Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Conexão WhatsApp para Resposta": {
+      "main": [
+        [
+          {
+            "node": "Enviar Resposta WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Resposta WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Registrar Log da Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Log da Resposta": {
+      "main": [
+        [
+          {
+            "node": "Responder ao Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "unified-agent-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "unified-whatsapp-agent"
+  },
+  "id": "unified-whatsapp-agent",
+  "tags": ["whatsapp", "automation", "unified", "reminders", "agent"]
+}

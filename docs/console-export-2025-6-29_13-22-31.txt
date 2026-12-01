@@ -1,0 +1,1360 @@
+13:21:09.498 Avisos de Content-Security-Policy 2
+13:21:09.613 Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key. 3 <anonymous code>:1:145535
+13:21:09.655 🔧 Configurando listener de autenticação... index-DnW_v9gq.js:25653:13
+13:21:09.664 🔄 Mudança no estado de autenticação: 
+Object { event: "INITIAL_SESSION", hasSession: true, userId: "612985af-b040-4c72-8d78-ccbe038973b1", email: "comercial@safetybr79.com.br", provider: "email", emailConfirmed: "2025-06-11T01:03:37.905142Z", pathname: "/app", search: {}, hash: "Sem access_token", timestamp: "2025-06-29T16:21:09.665Z", … }
+index-DnW_v9gq.js:25566:11
+13:21:09.664 🔍 Iniciando mapeamento do usuário... index-DnW_v9gq.js:25491:13
+13:21:09.664 🌐 Testando conectividade com Supabase... index-DnW_v9gq.js:25522:11
+13:21:09.666 🔍 Verificação de sessão inicial: 
+Object { hasSession: true, error: undefined, user_id: "612985af-b040-4c72-8d78-ccbe038973b1", pathname: "/app", hadTokenInUrl: false }
+index-DnW_v9gq.js:25622:11
+13:21:09.983 Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key. 2 <anonymous code>:1:145535
+13:21:10.265 ✅ Conectividade OK index-DnW_v9gq.js:25527:13
+13:21:10.265 🔍 Mapeando usuário: 
+Object { email: "comercial@safetybr79.com.br", id: "612985af-b040-4c72-8d78-ccbe038973b1", provider: "email", timestamp: "2025-06-29T16:21:10.265Z" }
+index-DnW_v9gq.js:25276:11
+13:21:10.265 🔍 Tipo de usuário: 
+Object { isGoogleUser: false, provider: "email" }
+index-DnW_v9gq.js:25289:13
+13:21:10.265 🔍 Iniciando consultas paralelas ao banco... index-DnW_v9gq.js:25293:13
+13:21:10.419 Partitioned cookie or storage access was provided to “https://js.stripe.com/v3/controller-with-preconnect-3f56af80c8083f35673b1752f599c94c.html#__shared_params__[version]=basil&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&apiVersion=2025-03-31.basil&stripeJsId=2f45083b-4ca5-45df-a166-f6640754e13e&stripeObjId=sobj-0ca88f20-02fc-402d-ba49-7bb834fe3008&firstStripeInstanceCreatedLatency=9&controllerCount=1&isCheckout=false&stripeJsLoadTime=1751214069735&manualBrowserDeprecationRollout=false&mids[guid]=NA&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https%3A%2F%2Fagendalivre.ab7digital.com.br%2Fapp&controllerId=__privateStripeController6481” because it is loaded in the third-party context and dynamic state partitioning is enabled. controller-with-preconnect-5fa05caa9a253f01ab9035a5962157c7.js:1:26907
+13:21:10.455 ⏱️ Consultas concluídas em 191ms index-DnW_v9gq.js:25306:13
+13:21:10.455 📊 Resultados das consultas: 
+Object { userData: true, userError: undefined, professional: true, professionalError: undefined, professionalComplete: true }
+index-DnW_v9gq.js:25309:13
+13:21:10.456 🔍 Status do perfil: 
+Object { hasCompleteProfile: true, professionalExists: true, requiredFieldsCheck: true, dbFlag: true }
+index-DnW_v9gq.js:25346:13
+13:21:10.456 ✅ Usuário mapeado: 
+Object { id: "612985af-b040-4c72-8d78-ccbe038973b1", email: "comercial@safetybr79.com.br", hasCompleteProfile: true, role: "client" }
+index-DnW_v9gq.js:25364:13
+13:21:10.456 ✅ Usuário mapeado com sucesso: 
+Object { userId: "612985af-b040-4c72-8d78-ccbe038973b1", email: "comercial@safetybr79.com.br", hasCompleteProfile: true, role: "client", mappingTime: "791ms", timestamp: "2025-06-29T16:21:10.456Z" }
+index-DnW_v9gq.js:25501:13
+13:21:10.456 🚀 Analisando redirecionamento após login... 
+Object { hasCompleteProfile: true, currentPath: "/app", userRole: "client", isGoogleUser: false, isOAuthCallback: false, urlParams: {}, hashParams: "Sem access_token" }
+index-DnW_v9gq.js:25463:11
+13:21:10.456 ✅ Já está na página correta (app) com perfil completo index-DnW_v9gq.js:25473:13
+13:21:10.492 ⏰ Configurando auto logout de 20 minutos index-DnW_v9gq.js:26571:13
+13:21:11.505 POST
+https://r.stripe.com/b
+[HTTP/2 200  184ms]
+
+13:21:11.506 POST
+https://r.stripe.com/b
+[HTTP/2 200  184ms]
+
+13:21:11.522 Error in parsing value for ‘-webkit-text-size-adjust’.  Declaration dropped. index-h-iPsNbA.css:3:29
+13:21:11.522 Error in parsing value for ‘-moz-text-size-adjust’.  Declaration dropped. index-h-iPsNbA.css:4:26
+13:21:11.522 Unknown property ‘text-size-adjust’.  Declaration dropped. index-h-iPsNbA.css:5:25
+13:21:11.522 Error in parsing value for ‘-webkit-text-size-adjust’.  Declaration dropped. index-h-iPsNbA.css:152:29
+13:21:12.221 Erro no mapa de código: Error: request failed with status 404
+Stack in the worker:networkRequest@resource://devtools/client/shared/source-map-loader/utils/network-request.js:43:9
+
+URL do recurso: https://agendalivre.ab7digital.com.br/%3Canonymous%20code%3E
+URL do mapa de código: installHook.js.map
+13:21:14.786 GET
+https://js.stripe.com/v3/m-outer-3437aaddcdf6922d623e172c2d6f9278.html#url=https://agendalivre.ab7digital.com.br/app&title=Agenda Livre - Sistema de Agendamento Inteligente&referrer=https://agendalivre.ab7digital.com.br/&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=false&__shared_params__[version]=basil
+
+13:21:14.865 GET
+https://js.stripe.com/v3/fingerprinted/js/m-outer-15a2b40a058ddff1cffdb63779fe3de1.js
+
+13:21:14.900 GET
+https://m.stripe.network/inner.html#url=https://agendalivre.ab7digital.com.br/app&title=Agenda Livre - Sistema de Agendamento Inteligente&referrer=https://agendalivre.ab7digital.com.br/&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=false&__shared_params__[version]=basil
+[HTTP/2 304  30ms]
+
+13:21:14.985 GET
+https://m.stripe.network/out-4.5.44.js
+[HTTP/2 200  0ms]
+
+13:21:15.088 Error in parsing value for ‘font’.  Declaration dropped. inner.html:1:15
+13:21:15.102 Partitioned cookie or storage access was provided to “https://m.stripe.network/inner.html#url=https%3A%2F%2Fagendalivre.ab7digital.com.br%2Fapp&title=Agenda%20Livre%20-%20Sistema%20de%20Agendamento%20Inteligente&referrer=https%3A%2F%2Fagendalivre.ab7digital.com.br%2F&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=false&__shared_params__[version]=basil” because it is loaded in the third-party context and dynamic state partitioning is enabled. out-4.5.44.js:1:39660
+13:21:15.111 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  782ms]
+
+13:21:15.902 Avisos de cookies 5
+13:21:15.943 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  199ms]
+
+13:21:16.940 POST
+https://r.stripe.com/b
+[HTTP/2 200  195ms]
+
+13:21:25.099 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  187ms]
+
+13:21:29.710 Inicializando Stripe com chave: pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD index-DnW_v9gq.js:26232:15
+13:21:29.710 Aguardando carregamento do Stripe... index-DnW_v9gq.js:26339:15
+13:21:29.714 Stripe carregado com sucesso, iniciando checkout... index-DnW_v9gq.js:26345:15
+13:21:29.714 Configuração do checkout: 
+Object { priceId: "price_1RewtYLPOE0QCJajTzpIkcs7", customerEmail: "comercial@safetybr79.com.br", clientReferenceId: "612985af-b040-4c72-8d78-ccbe038973b1" }
+index-DnW_v9gq.js:26346:15
+13:21:29.742 GET
+https://js.stripe.com/v3/controller-with-preconnect-3f56af80c8083f35673b1752f599c94c.html#__shared_params__[version]=basil&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&apiVersion=2025-03-31.basil&stripeJsId=2f45083b-4ca5-45df-a166-f6640754e13e&stripeObjId=sobj-5707074f-6281-49e0-83c5-7f59f2f935c0&firstStripeInstanceCreatedLatency=9&controllerCount=2&isCheckout=false&stripeJsLoadTime=1751214069734&manualBrowserDeprecationRollout=false&mids[guid]=508bda5f-6d87-450f-b1db-9d95d9568df003080c&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https://agendalivre.ab7digital.com.br/app/subscription/checkout&controllerId=__privateStripeController6483
+[HTTP/3 200  0ms]
+
+13:21:29.810 GET
+https://js.stripe.com/v3/controller-with-preconnect-3f56af80c8083f35673b1752f599c94c.html#__shared_params__[version]=basil&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&apiVersion=2025-03-31.basil&stripeJsId=2f45083b-4ca5-45df-a166-f6640754e13e&stripeObjId=sobj-5707074f-6281-49e0-83c5-7f59f2f935c0&firstStripeInstanceCreatedLatency=9&controllerCount=2&isCheckout=false&stripeJsLoadTime=1751214069734&manualBrowserDeprecationRollout=false&mids[guid]=508bda5f-6d87-450f-b1db-9d95d9568df003080c&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https://agendalivre.ab7digital.com.br/app/subscription/checkout&controllerId=__privateStripeController6483
+[HTTP/3 304  71ms]
+
+13:21:29.812 GET
+https://js.stripe.com/v3/fingerprinted/js/shared-f871b65747a089a25cf0374457ca2c25.js
+[HTTP/3 200  0ms]
+
+13:21:29.813 GET
+https://js.stripe.com/v3/fingerprinted/js/controller-with-preconnect-5fa05caa9a253f01ab9035a5962157c7.js
+[HTTP/3 200  0ms]
+
+13:21:29.904 Partitioned cookie or storage access was provided to “https://js.stripe.com/v3/controller-with-preconnect-3f56af80c8083f35673b1752f599c94c.html#__shared_params__[version]=basil&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&apiVersion=2025-03-31.basil&stripeJsId=2f45083b-4ca5-45df-a166-f6640754e13e&stripeObjId=sobj-5707074f-6281-49e0-83c5-7f59f2f935c0&firstStripeInstanceCreatedLatency=9&controllerCount=2&isCheckout=false&stripeJsLoadTime=1751214069734&manualBrowserDeprecationRollout=false&mids[guid]=508bda5f-6d87-450f-b1db-9d95d9568df003080c&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https%3A%2F%2Fagendalivre.ab7digital.com.br%2Fapp%2Fsubscription%2Fcheckout&controllerId=__privateStripeController6483” because it is loaded in the third-party context and dynamic state partitioning is enabled. controller-with-preconnect-5fa05caa9a253f01ab9035a5962157c7.js:1:26907
+13:21:29.913 Partitioned cookie or storage access was provided to “https://js.stripe.com/v3/m-outer-3437aaddcdf6922d623e172c2d6f9278.html#url=https%3A%2F%2Fagendalivre.ab7digital.com.br%2Fapp&title=Agenda%20Livre%20-%20Sistema%20de%20Agendamento%20Inteligente&referrer=https%3A%2F%2Fagendalivre.ab7digital.com.br%2F&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=false&__shared_params__[version]=basil” because it is loaded in the third-party context and dynamic state partitioning is enabled.
+13:21:29.927 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/3 200  0ms]
+
+13:21:29.927 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/3 200  0ms]
+
+13:21:29.929 XHRGET
+https://js.stripe.com/v3/fingerprinted/data/pt-BR-6b222e35cc404ae6e54c517dd94f6fb7.json
+[HTTP/3 200  0ms]
+
+13:21:29.929 XHRGET
+https://js.stripe.com/v3/fingerprinted/data/countries_pt-BR-eddd788ff5214ba9e31e71093eaa9626.json
+[HTTP/3 200  0ms]
+
+13:21:29.930 XHRPOST
+https://api.stripe.com/v1/payment_pages
+[HTTP/2 200  987ms]
+
+13:21:29.944 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  188ms]
+
+13:21:29.945 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  242ms]
+
+13:21:30.112 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  187ms]
+
+13:21:30.633 Navegou para https://checkout.stripe.com/c/pay/ppage_1RfNywLPOE0QCJajoosgSQWv#fidkdWxOYHwnPyd1blpxYHZxWjA0VzxzX2JJVUpANVRGT2RvT1RcYWZAYUExbnV1YG9wa31XNTNHTUY3N0NKdUpqM05NMFZNa0pSfTFDSWY9bk1qdkw9Qk1CfVdrUEd8UUhTXUhmbGt9YEdKNTVCUk9Qa2JTQScpJ2hsYXYnP34nYnBsYSc%2FJzA1PWdhZDBjKDNhPTIoMTA1YyhnNGFnKDxhPDBhPDAzPWFjNTU2NT01ZicpJ2hwbGEnPyc8NDxkMT0xMigwZzZmKDFmMjYoZ2BkPCg9MTxhNWdgNmA1PDw1NmNnPTMnKSd2bGEnPydjZzA9YDUyZyhmYWQwKDExMWEoZzVmYSg0ZDQ9NjU0PDI8ZjM3PGExMT0neCknZ2BxZHYnP15YKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSd3YGNgd3dgd0p3bGJsayc%2FJ21xcXV2PyoqZGJga2FkaWxzd2ArZGcyYWxibHFkaStmamgrZ3cnKSdpamZkaWAnP2twaWl4JSUl
+13:21:30.677 POST
+https://r.stripe.com/b
+[HTTP/2 200  186ms]
+
+13:21:30.679 GET
+https://checkout.stripe.com/c/pay/ppage_1RfNywLPOE0QCJajoosgSQWv#fidkdWxOYHwnPyd1blpxYHZxWjA0VzxzX2JJVUpANVRGT2RvT1RcYWZAYUExbnV1YG9wa31XNTNHTUY3N0NKdUpqM05NMFZNa0pSfTFDSWY9bk1qdkw9Qk1CfVdrUEd8UUhTXUhmbGt9YEdKNTVCUk9Qa2JTQScpJ2hsYXYnP34nYnBsYSc/JzA1PWdhZDBjKDNhPTIoMTA1YyhnNGFnKDxhPDBhPDAzPWFjNTU2NT01ZicpJ2hwbGEnPyc8NDxkMT0xMigwZzZmKDFmMjYoZ2BkPCg9MTxhNWdgNmA1PDw1NmNnPTMnKSd2bGEnPydjZzA9YDUyZyhmYWQwKDExMWEoZzVmYSg0ZDQ9NjU0PDI8ZjM3PGExMT0neCknZ2BxZHYnP15YKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSd3YGNgd3dgd0p3bGJsayc/J21xcXV2PyoqZGJga2FkaWxzd2ArZGcyYWxibHFkaStmamgrZ3cnKSdpamZkaWAnP2twaWl4JSUl
+[HTTP/3 200  280ms]
+
+13:21:30.691 POST
+https://r.stripe.com/b
+
+13:21:30.692 POST
+https://r.stripe.com/b
+
+13:21:31.094 Preload of https://js.stripe.com/v3/link-login-inner-4b883d687a4d75432615b706152cf915.html was ignored due to unknown “as” or “type” values, or non-matching “media” attribute. ppage_1RfNywLPOE0QCJajoosgSQWv
+13:21:31.094 Preload of https://js.stripe.com/v3/checkout-inner-origin-frame-af926227d40a301bee023b842aee94ca.html was ignored due to unknown “as” or “type” values, or non-matching “media” attribute. ppage_1RfNywLPOE0QCJajoosgSQWv
+13:21:31.103 POST
+https://r.stripe.com/b
+[HTTP/2 200  199ms]
+
+13:21:31.104 POST
+https://r.stripe.com/b
+[HTTP/2 200  199ms]
+
+13:21:31.105 GET
+https://js.stripe.com/v3/fingerprinted/js/checkout-app-init-f511e431466bd1399688a7c6004d8533.js
+[HTTP/2 200  0ms]
+
+13:21:31.106 GET
+https://js.stripe.com/v3/fingerprinted/js/vendor-bdd5d6cf67f172314d0df372a9f8afe6.js
+[HTTP/2 200  0ms]
+
+13:21:31.106 GET
+https://js.stripe.com/v3/fingerprinted/css/checkout-app-init-766d5a8fb7441ce0024986325594796f.css
+[HTTP/2 200  0ms]
+
+13:21:31.107 GET
+https://js.stripe.com/v3/fingerprinted/js/stripe-5e6dd989d72d6fe10c9703a00b6ba847.js?stripeCheckoutInitialized=true
+[HTTP/2 200  0ms]
+
+13:21:31.159 Content-Security-Policy: As configurações da página bloquearam a execução de um script inline (script-src-elem) porque viola a seguinte diretiva: “script-src 'self' https://js.stripe.com 'sha256-BNulBYV1JXGvq9NQg7814ZyyVZCqfRI1aq5d+PSIdgI=' 'sha256-07a14Cy/YhMKyExVdep6IcUJoQoM7a+1G5wM4CDoleM=' 'sha256-agVSHA/eAewTYmLxzAIytt5bR5BkvZAzCaHuhH9ScyM='”. Considere usar um hash ('sha256-ieoeWczDHkReVBsRBqaal5AFMlBtNjMzgwKvLqi/tSU=') ou um 'nonce'. sandbox eval code:17:34
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:3:68486
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:3:69860
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:3:70420
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:3:70840
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:3:71261
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:3:71654
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:3:72060
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:3:72466
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-ms-clear’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:3:75505
+13:21:31.226 Error in parsing value for ‘-webkit-text-size-adjust’.  Declaration dropped. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:6:107
+13:21:31.226 Unknown pseudo-class or pseudo-element ‘-moz-focus-inner’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:6:875
+13:21:31.228 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:10:28056
+13:21:31.228 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:10:29099
+13:21:31.228 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:10:30924
+13:21:31.228 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:12:158
+13:21:31.228 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:16:169
+13:21:31.229 Unknown pseudo-class or pseudo-element ‘-moz-focus-inner’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:22:1922
+13:21:31.235 Unknown pseudo-class or pseudo-element ‘-ms-expand’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:29:1069
+13:21:31.236 Unknown pseudo-class or pseudo-element ‘-ms-expand’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:29:6411
+13:21:31.236 Unknown pseudo-class or pseudo-element ‘-ms-expand’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:29:9843
+13:21:31.236 Error in parsing value for ‘-webkit-transform-origin’.  Declaration dropped. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:29:16653
+13:21:31.236 Error in parsing value for ‘transform-origin’.  Declaration dropped. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:29:16701
+13:21:31.239 Unknown pseudo-class or pseudo-element ‘-ms-clear’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:50:5047
+13:21:31.240 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:50:9463
+13:21:31.242 Unknown property ‘-moz-border-radius’.  Declaration dropped. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:50:61770
+13:21:31.242 Unknown property ‘-moz-border-radius’.  Declaration dropped. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:50:62730
+13:21:31.243 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:53:35318
+13:21:31.243 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. checkout-app-init-766d5a8fb7441ce0024986325594796f.css:53:36645
+13:21:31.284 Loading failed for the <script> with source “https://js.stripe.com/v3/fingerprinted/js/vendor-bdd5d6cf67f172314d0df372a9f8afe6.js”. ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:31.313 Loading failed for the <script> with source “https://js.stripe.com/v3/fingerprinted/js/checkout-app-init-f511e431466bd1399688a7c6004d8533.js”. ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:31.329 GET
+https://js.stripe.com/v3/link-login-inner-4b883d687a4d75432615b706152cf915.html#debugMode=false&publishableApiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&useCookies=false&parentOrigin=https://checkout.stripe.com
+[HTTP/2 200  0ms]
+
+13:21:31.331 GET
+https://js.stripe.com/v3/fingerprinted/js/co-intl-locale-bundle-pt-BR-266bdad893b5f84e806ecd5a66765eca.js
+[HTTP/2 200  0ms]
+
+13:21:31.331 GET
+https://js.stripe.com/v3/checkout-inner-origin-frame-af926227d40a301bee023b842aee94ca.html#debugMode=false&prefetchOriginsHint=false&publishableApiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&paymentPageOrCheckoutSessionId=ppage_1RfNywLPOE0QCJajoosgSQWv
+[HTTP/2 200  0ms]
+
+13:21:31.338 XHRPOST
+https://api.stripe.com/v1/payment_pages/ppage_1RfNywLPOE0QCJajoosgSQWv/init
+[HTTP/2 200  1044ms]
+
+13:21:31.339 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/3 304  158ms]
+
+13:21:31.340 GET
+https://js.stripe.com/v3/fingerprinted/js/vendor-bdd5d6cf67f172314d0df372a9f8afe6.js
+[HTTP/2 200  0ms]
+
+13:21:31.341 GET
+https://js.stripe.com/v3/fingerprinted/js/checkout-app-init-f511e431466bd1399688a7c6004d8533.js
+[HTTP/2 200  0ms]
+
+13:21:31.392 XHRGET
+https://merchant-ui-api.stripe.com/link/get-cookie?referrer_host=agendalivre.ab7digital.com.br
+[HTTP/2 200  789ms]
+
+13:21:31.393 XHRGET
+https://checkout-cookies.stripe.com/api/get-cookie
+[HTTP/2 200  748ms]
+
+13:21:31.394 POST
+https://q.stripe.com/csp-report
+[HTTP/2 200  782ms]
+
+13:21:31.627 GET
+https://js.stripe.com/v3/link-login-inner-4b883d687a4d75432615b706152cf915.html#debugMode=false&publishableApiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&useCookies=false&parentOrigin=https://checkout.stripe.com
+[HTTP/3 304  56ms]
+
+13:21:31.654 GET
+https://js.stripe.com/v3/fingerprinted/js/30387-87638ea841a2ae73fa958f3b520f6d66.js
+
+13:21:31.655 GET
+https://js.stripe.com/v3/fingerprinted/js/phone-numbers-lib-bab50efe0a1b481d8bb3be9b80b18038.js
+[HTTP/3 200  0ms]
+
+13:21:31.657 GET
+https://js.stripe.com/v3/fingerprinted/js/8433-23d21b077308410222b8e754db0b2b3c.js
+[HTTP/3 200  0ms]
+
+13:21:31.658 GET
+https://js.stripe.com/v3/fingerprinted/js/sentry-react-217502db866321cd17e179cb93e361cf.js
+[HTTP/3 200  0ms]
+
+13:21:31.677 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/2 200  0ms]
+
+13:21:31.795 GET
+https://js.stripe.com/v3/fingerprinted/js/stripe-cookies-0365765a4afa0da4fe353e8fa3bd8a03.js
+[HTTP/3 200  0ms]
+
+13:21:32.118 POST
+https://r.stripe.com/b
+[HTTP/2 200  1382ms]
+
+13:21:32.223 POST
+https://r.stripe.com/b
+[HTTP/2 200  751ms]
+
+13:21:32.250 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/2 200  0ms]
+
+13:21:32.250 GET
+https://js.stripe.com/v3/controller-1f5b31994a1538b11c4a9892a29d102d.html#__shared_params__[version]=v3&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&stripeJsId=baf8ea45-8cd9-43bf-9c28-efebc6951d53&stripeObjId=sobj-5cfe7e2f-f16b-48cc-9549-8d78db3159c4&firstStripeInstanceCreatedLatency=14&controllerCount=1&isCheckout=true&betas[0]=google_pay_beta_1&betas[1]=disable_deferred_intent_client_validation_beta_1&betas[2]=blocked_card_brands_beta_2&stripeJsLoadTime=1751214091382&manualBrowserDeprecationRollout=false&mids[guid]=NA&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https://checkout.stripe.com/c/pay/ppage_1RfNywLPOE0QCJajoosgSQWv#fidkdWxOYHwnPyd1blpxYHZxWjA0VzxzX2JJVUpANVRGT2RvT1RcYWZAYUExbnV1YG9wa31XNTNHTUY3N0NKdUpqM05NMFZNa0pSfTFDSWY9bk1qdkw9Qk1CfVdrUEd8UUhTXUhmbGt9YEdKNTVCUk9Qa2JTQScpJ2hsYXYnP34nYnBsYSc%2FJzA1PWdhZDBjKDNhPTIoMTA1YyhnNGFnKDxhPDBhPDAzPWFjNTU2NT01ZicpJ2hwbGEnPyc8NDxkMT0xMigwZzZmKDFmMjYoZ2BkPCg9MTxhNWdgNmA1PDw1NmNnPTMnKSd2bGEnPydjZzA9YDUyZyhmYWQwKDExMWEoZzVmYSg0ZDQ9NjU0PDI8ZjM3PGExMT0neCknZ2BxZHYnP15YKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSd3YGNgd3dgd0p3bGJsayc%2FJ21xcXV2PyoqZGJga2FkaWxzd2ArZGcyYWxibHFkaStmamgrZ3cnKSdpamZkaWAnP2twaWl4JSUl&controllerId=__privateStripeController4061
+[HTTP/3 200  0ms]
+
+13:21:32.306 GET
+https://js.stripe.com/v3/controller-1f5b31994a1538b11c4a9892a29d102d.html#__shared_params__[version]=v3&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&stripeJsId=baf8ea45-8cd9-43bf-9c28-efebc6951d53&stripeObjId=sobj-5cfe7e2f-f16b-48cc-9549-8d78db3159c4&firstStripeInstanceCreatedLatency=14&controllerCount=1&isCheckout=true&betas[0]=google_pay_beta_1&betas[1]=disable_deferred_intent_client_validation_beta_1&betas[2]=blocked_card_brands_beta_2&stripeJsLoadTime=1751214091382&manualBrowserDeprecationRollout=false&mids[guid]=NA&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https://checkout.stripe.com/c/pay/ppage_1RfNywLPOE0QCJajoosgSQWv#fidkdWxOYHwnPyd1blpxYHZxWjA0VzxzX2JJVUpANVRGT2RvT1RcYWZAYUExbnV1YG9wa31XNTNHTUY3N0NKdUpqM05NMFZNa0pSfTFDSWY9bk1qdkw9Qk1CfVdrUEd8UUhTXUhmbGt9YEdKNTVCUk9Qa2JTQScpJ2hsYXYnP34nYnBsYSc%2FJzA1PWdhZDBjKDNhPTIoMTA1YyhnNGFnKDxhPDBhPDAzPWFjNTU2NT01ZicpJ2hwbGEnPyc8NDxkMT0xMigwZzZmKDFmMjYoZ2BkPCg9MTxhNWdgNmA1PDw1NmNnPTMnKSd2bGEnPydjZzA9YDUyZyhmYWQwKDExMWEoZzVmYSg0ZDQ9NjU0PDI8ZjM3PGExMT0neCknZ2BxZHYnP15YKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSd3YGNgd3dgd0p3bGJsayc%2FJ21xcXV2PyoqZGJga2FkaWxzd2ArZGcyYWxibHFkaStmamgrZ3cnKSdpamZkaWAnP2twaWl4JSUl&controllerId=__privateStripeController4061
+[HTTP/3 304  58ms]
+
+13:21:32.310 Ignoring unsupported entryTypes: longtask. checkout-app-init-f511e431466bd1399688a7c6004d8533.js:1:1327840
+13:21:32.310 No valid entryTypes; aborting registration. checkout-app-init-f511e431466bd1399688a7c6004d8533.js:1:1327840
+13:21:32.311 GET
+https://js.stripe.com/v3/fingerprinted/css/icon-00c41bc6886e3fe4cda6a9906c7552be.css
+[HTTP/3 200  0ms]
+
+13:21:32.312 GET
+https://js.stripe.com/v3/fingerprinted/js/icon-4a7ddada740c0be42bce658f1ea2fa8d.js
+[HTTP/3 200  0ms]
+
+13:21:32.371 Error in parsing value for ‘transform’.  Declaration dropped. 13 ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:32.381 Error in parsing value for ‘transform’.  Declaration dropped. ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:32.391 POST
+https://r.stripe.com/b
+[HTTP/2 200  1314ms]
+
+13:21:32.391 POST
+https://r.stripe.com/b
+[HTTP/2 200  1315ms]
+
+13:21:32.403 Error in parsing value for ‘transform’.  Declaration dropped. 2 ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:32.442 Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content. controller-1f5b31994a1538b11c4a9892a29d102d.html
+13:21:32.490 GET
+https://js.stripe.com/v3/elements-inner-express-checkout-6cf58af33a180e248c5c46074d7934a0.html#__shared_params__[version]=v3&wait=false&rtl=false&publicOptions[layout][maxColumns]=4&publicOptions[layout][maxRows]=1&publicOptions[layout][overflow]=auto&publicOptions[wallets][applePay]=always&publicOptions[wallets][googlePay]=never&publicOptions[wallets][paypal]=auto&publicOptions[wallets][link]=auto&publicOptions[wallets][klarna]=auto&publicOptions[wallets][amazonPay]=auto&publicOptions[__checkout][__linkPurchaseProtectionsData][isEligible]=false&publicOptions[__checkout][__linkPurchaseProtectionsData][type]=shopping&publicOptions[__checkout][__linkProtectionsEligibleAndRolledOut]=false&publicOptions[__checkout][__linkUnrecognizedProtectionsHoldback]=false&publicOptions[__checkout][minApplePayVersion]=2&publicOptions[__checkout][minGooglePayVersion][major]=2&publicOptions[__checkout][minGooglePayVersion][minor]=0&publicOptions[__checkout][applePayIdentifierAccount]=acct_1R9vZgLPOE0QCJaj&publicOptions[paymentMethods][applePay]=always&publicOptions[paymentMethods][googlePay]=never&publicOptions[paymentMethods][paypal]=auto&publicOptions[paymentMethods][link]=auto&publicOptions[paymentMethods][klarna]=auto&publicOptions[paymentMethods][amazonPay]=auto&elementsInitSource=checkout&componentName=expressCheckout&keyMode=test&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&frameMessagingStrategy=postMessage&referrer=https://checkout.stripe.com/c/pay/ppage_1RfNywLPOE0QCJajoosgSQWv#fidkdWxOYHwnPyd1blpxYHZxWjA0VzxzX2JJVUpANVRGT2RvT1RcYWZAYUExbnV1YG9wa31XNTNHTUY3N0NKdUpqM05NMFZNa0pSfTFDSWY9bk1qdkw9Qk1CfVdrUEd8UUhTXUhmbGt9YEdKNTVCUk9Qa2JTQScpJ2hsYXYnP34nYnBsYSc%2FJzA1PWdhZDBjKDNhPTIoMTA1YyhnNGFnKDxhPDBhPDAzPWFjNTU2NT01ZicpJ2hwbGEnPyc8NDxkMT0xMigwZzZmKDFmMjYoZ2BkPCg9MTxhNWdgNmA1PDw1NmNnPTMnKSd2bGEnPydjZzA9YDUyZyhmYWQwKDExMWEoZzVmYSg0ZDQ9NjU0PDI8ZjM3PGExMT0neCknZ2BxZHYnP15YKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSd3YGNgd3dgd0p3bGJsayc%2FJ21xcXV2PyoqZGJga2FkaWxzd2ArZGcyYWxibHFkaStmamgrZ3cnKSdpamZkaWAnP2twaWl4JSUl&controllerId=__privateStripeController4061
+[HTTP/3 200  0ms]
+
+13:21:32.491 GET
+https://js.stripe.com/v3/hcaptcha-invisible-ec59993b09aacde2078e48c67de1c5d1.html#debugMode=false&parentOrigin=https://checkout.stripe.com
+[HTTP/3 200  0ms]
+
+13:21:32.493 GET
+https://js.stripe.com/v3/fingerprinted/img/visa-729c05c240c4bdb47b03ac81d9945bfe.svg
+[HTTP/3 200  0ms]
+
+13:21:32.493 GET
+https://stripe-camo.global.ssl.fastly.net/337903e60e9538465f27008eece41710c98e2de9fa97c78ccef2f5e77bd1e91c/68747470733a2f2f66696c65732e7374726970652e636f6d2f66696c65732f4d44423859574e6a64463878556a6c32576d644d554539464d464644536d467166475a6662476c325a56397a55475a334e6e464563566b325a5752434e315252646c5a5555575274566a5930304f6669306f626252/6d65726368616e745f69643d616363745f315239765a674c504f453051434a616a26636c69656e743d5041594d454e545f50414745
+[HTTP/1.1 200 OK 0ms]
+
+13:21:32.494 GET
+https://js.stripe.com/v3/fingerprinted/js/shared-f871b65747a089a25cf0374457ca2c25.js
+[HTTP/3 200  0ms]
+
+13:21:32.494 GET
+https://js.stripe.com/v3/fingerprinted/img/mastercard-4d8844094130711885b5e41b28c9848f.svg
+[HTTP/3 200  0ms]
+
+13:21:32.494 Error in parsing value for ‘transform’.  Declaration dropped. ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:32.495 GET
+https://js.stripe.com/v3/fingerprinted/js/controller-16a41e42168ae2171d2c3935f479477d.js
+[HTTP/3 200  0ms]
+
+13:21:32.513 Error in parsing value for ‘transform’.  Declaration dropped. 5 ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:32.580 Error in parsing value for ‘transform’.  Declaration dropped. ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:32.580 Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content. elements-inner-express-checkout-6cf58af33a180e248c5c46074d7934a0.html
+13:21:32.598 Error in parsing value for ‘transform’.  Declaration dropped. ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:32.598 Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content. hcaptcha-invisible-ec59993b09aacde2078e48c67de1c5d1.html
+13:21:32.625 GET
+https://js.stripe.com/v3/favicon.ico
+NS_BINDING_ABORTED
+
+13:21:32.633 Error in parsing value for ‘transform’.  Declaration dropped. ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:32.679 Error in parsing value for ‘transform’.  Declaration dropped. ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:32.753 GET
+https://stripe-camo.global.ssl.fastly.net/b6100a6eb3b8425dd48324ba0adf8fd1859b1adf6ef5dae9b8c63d08ef0af7af/68747470733a2f2f66696c65732e7374726970652e636f6d2f66696c65732f4d44423859574e6a64463878556a6c32576d644d554539464d464644536d467166475a6662476c325a56397a625464464d335a4d6447786f516d316c5a55396f63544a4b536d684a56335930304a67756c6c6c6875/6d65726368616e745f69643d616363745f315239765a674c504f453051434a616a26636c69656e743d5041594d454e545f50414745
+[HTTP/1.1 200 OK 0ms]
+
+13:21:32.754 GET
+https://js.stripe.com/v3/fingerprinted/js/elements-inner-express-checkout-41d1fdaae38905cb801b673881e0656b.js
+[HTTP/3 200  0ms]
+
+13:21:32.754 GET
+https://js.stripe.com/v3/fingerprinted/js/shared-f871b65747a089a25cf0374457ca2c25.js
+[HTTP/3 200  0ms]
+
+13:21:32.755 GET
+https://js.stripe.com/v3/fingerprinted/css/elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css
+[HTTP/3 200  0ms]
+
+13:21:32.773 GET
+https://b.stripecdn.com/stripethirdparty-srv/assets/v27.10/HCaptchaInvisible.html?id=82f46d62-e49b-4e2d-8956-3add61df558a&origin=https://js.stripe.com
+[HTTP/3 200  44ms]
+
+13:21:32.774 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/2 200  0ms]
+
+13:21:32.775 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/2 200  0ms]
+
+13:21:32.805 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:17:244
+13:21:32.805 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:17:564
+13:21:32.805 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:17:945
+13:21:32.806 Error in parsing value for ‘-webkit-appearance’.  Declaration dropped. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:27:4774
+13:21:32.806 Unknown property ‘-moz-osx-font-smoothing’.  Declaration dropped. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:27:6871
+13:21:32.806 Unknown property ‘-moz-column-gap’.  Declaration dropped. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:27:11227
+13:21:32.806 Unknown property ‘-moz-osx-font-smoothing’.  Declaration dropped. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:27:15945
+13:21:32.806 Unknown property ‘text-size-adjust’.  Declaration dropped. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:27:15998
+13:21:32.806 Unknown pseudo-class or pseudo-element ‘-ms-input-placeholder’.  Ruleset ignored due to bad selector. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:27:17297
+13:21:32.806 Unknown property ‘-moz-osx-font-smoothing’.  Declaration dropped. elements-inner-express-checkout-b64ece6a790590a125dfc788d7a7b083.css:27:17473
+13:21:32.860 XHRGET
+https://js.stripe.com/v3/fingerprinted/data/countries_pt-BR-eddd788ff5214ba9e31e71093eaa9626.json
+[HTTP/3 200  0ms]
+
+13:21:32.861 XHRGET
+https://api.stripe.com/v1/elements/sessions?client_betas[0]=google_pay_beta_1&client_betas[1]=disable_deferred_intent_client_validation_beta_1&client_betas[2]=blocked_card_brands_beta_2&deferred_intent[mode]=subscription&deferred_intent[amount]=5990&deferred_intent[currency]=brl&deferred_intent[setup_future_usage]=off_session&deferred_intent[payment_method_types][0]=card&currency=brl&key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&elements_init_source=checkout&hosted_surface=checkout&referrer_host=checkout.stripe.com&stripe_js_id=baf8ea45-8cd9-43bf-9c28-efebc6951d53&locale=pt-BR&type=deferred_intent&checkout_session_id=cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z
+[HTTP/2 200  319ms]
+
+13:21:32.861 XHRGET
+https://js.stripe.com/v3/fingerprinted/data/pt-BR-6b222e35cc404ae6e54c517dd94f6fb7.json
+[HTTP/3 200  0ms]
+
+13:21:32.862 XHRGET
+https://merchant-ui-api.stripe.com/link/get-cookie?referrer_host=checkout.stripe.com
+[HTTP/2 200  198ms]
+
+13:21:32.940 GET
+https://js.stripe.com/v3/fingerprinted/js/203-774ef53561023557e324ce97d9a0d443.js
+[HTTP/3 200  0ms]
+
+13:21:32.941 GET
+https://js.stripe.com/v3/fingerprinted/js/phone-numbers-lib-5e4393ecca31444174ff669fbada8b65.js
+[HTTP/3 200  0ms]
+
+13:21:33.029 POST
+https://r.stripe.com/b
+[HTTP/2 200  361ms]
+
+13:21:33.030 POST
+https://r.stripe.com/b
+[HTTP/2 200  360ms]
+
+13:21:33.031 POST
+https://r.stripe.com/b
+[HTTP/2 200  359ms]
+
+13:21:33.031 POST
+https://r.stripe.com/b
+[HTTP/2 200  360ms]
+
+13:21:33.032 GET
+https://hcaptcha.com/1/api.js?onload=captchaLoad&render=explicit
+[HTTP/3 200  0ms]
+
+13:21:33.033 GET
+https://b.stripecdn.com/stripethirdparty-srv/assets/v27.10/vendors~AddressAutocomplete~AffirmInContext~AfterpayInContext~AmazonPayButton~ApplePay~AppleWebProvi~cc3ca9c9.057b953fde00691736a0.bundle.js
+[HTTP/3 200  0ms]
+
+13:21:33.034 GET
+https://b.stripecdn.com/stripethirdparty-srv/assets/v27.10/HCaptchaInvisible.e37bd7d3ad069603b98c.bundle.js
+[HTTP/3 200  0ms]
+
+13:21:33.211 GET
+https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/hcaptcha.html#frame=challenge&id=0wx70nlau6x&host=b.stripecdn.com&sentry=true&reportapi=https://accounts.hcaptcha.com&recaptchacompat=true&custom=false&hl=pt-BR&tplinks=on&andint=off&pstissuer=https://pst-issuer.hcaptcha.com&sitekey=ec637546-e9b8-447a-ab81-b5fb6d228ab8&size=invisible&theme=light&origin=https://b.stripecdn.com
+[HTTP/3 200  0ms]
+
+13:21:33.212 GET
+https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/hcaptcha.html#frame=checkbox-invisible
+[HTTP/3 200  0ms]
+
+13:21:33.213 GET
+https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/hcaptcha.html#frame=challenge&id=135xvgjmap5v&host=b.stripecdn.com&sentry=true&reportapi=https://accounts.hcaptcha.com&recaptchacompat=true&custom=false&hl=pt-BR&tplinks=on&andint=off&pstissuer=https://pst-issuer.hcaptcha.com&sitekey=24ed0064-62cf-4d42-9960-5dd1a41d4e29&size=invisible&theme=light&origin=https://b.stripecdn.com
+[HTTP/3 200  0ms]
+
+13:21:33.214 GET
+https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/hcaptcha.html#frame=checkbox-invisible
+[HTTP/3 200  0ms]
+
+13:21:33.214 Partitioned cookie or storage access was provided to “https://b.stripecdn.com/stripethirdparty-srv/assets/v27.10/HCaptchaInvisible.html?id=82f46d62-e49b-4e2d-8956-3add61df558a&origin=https%3A%2F%2Fjs.stripe.com” because it is loaded in the third-party context and dynamic state partitioning is enabled. api.js:4:47091
+13:21:33.215 XHRGET
+https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/i18n/pt-BR.json
+[HTTP/3 200  0ms]
+
+13:21:33.356  : 
+hcaptcha.html:14:56894
+13:21:33.410 POST
+https://r.stripe.com/b
+[HTTP/2 200  192ms]
+
+13:21:33.411 XHRGET
+https://js.stripe.com/v3/fingerprinted/data/pt-BR-6b222e35cc404ae6e54c517dd94f6fb7.json
+[HTTP/3 200  0ms]
+
+13:21:33.448 POST
+https://r.stripe.com/b
+[HTTP/2 200  196ms]
+
+13:21:33.510 POST
+https://r.stripe.com/b
+[HTTP/2 200  184ms]
+
+13:21:33.521  : 
+hcaptcha.html:14:56894
+13:21:33.523 Unknown property ‘-moz-osx-font-smoothing’.  Declaration dropped. elements-inner-express-checkout-6cf58af33a180e248c5c46074d7934a0.html:148:27
+13:21:33.562 POST
+https://r.stripe.com/b
+[HTTP/2 200  189ms]
+
+13:21:33.662 GET
+https://js.stripe.com/v3/hcaptcha-invisible-ec59993b09aacde2078e48c67de1c5d1.html#debugMode=false&parentOrigin=https://checkout.stripe.com
+[HTTP/3 200  0ms]
+
+13:21:33.663 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/2 200  0ms]
+
+13:21:33.691 XHRPOST
+https://api.hcaptcha.com/checksiteconfig?v=9294505e05c0e3f54279fc734916bd0b2a243df6&host=b.stripecdn.com&sitekey=24ed0064-62cf-4d42-9960-5dd1a41d4e29&sc=1&swa=1&spst=0
+[HTTP/3 200  171ms]
+
+13:21:33.717 XHRPOST
+https://api.hcaptcha.com/checksiteconfig?v=9294505e05c0e3f54279fc734916bd0b2a243df6&host=b.stripecdn.com&sitekey=ec637546-e9b8-447a-ab81-b5fb6d228ab8&sc=1&swa=1&spst=0
+[HTTP/3 200  142ms]
+
+13:21:33.730 Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content. hcaptcha-invisible-ec59993b09aacde2078e48c67de1c5d1.html
+13:21:33.801 GET
+https://b.stripecdn.com/stripethirdparty-srv/assets/v27.10/HCaptchaInvisible.html?id=f1fd8e6b-ce12-4edf-bf18-57f0cf7dab2d&origin=https://js.stripe.com
+[HTTP/3 200  48ms]
+
+13:21:33.891 Avisos de cookies 2
+13:21:33.911 Avisos de cookies 2
+13:21:33.931 GET
+https://hcaptcha.com/1/api.js?onload=captchaLoad&render=explicit
+[HTTP/3 200  0ms]
+
+13:21:33.932 GET
+https://b.stripecdn.com/stripethirdparty-srv/assets/v27.10/vendors~AddressAutocomplete~AffirmInContext~AfterpayInContext~AmazonPayButton~ApplePay~AppleWebProvi~cc3ca9c9.057b953fde00691736a0.bundle.js
+[HTTP/3 200  0ms]
+
+13:21:33.934 GET
+https://b.stripecdn.com/stripethirdparty-srv/assets/v27.10/HCaptchaInvisible.e37bd7d3ad069603b98c.bundle.js
+[HTTP/3 200  0ms]
+
+13:21:33.935 GET
+https://newassets.hcaptcha.com/c/2da0f651ee9ae6514d94367ef7e16e266a9671c34e27d2e95f970da6fa504071/hsw.js
+[HTTP/3 200  0ms]
+
+13:21:33.940 GET
+https://newassets.hcaptcha.com/c/2da0f651ee9ae6514d94367ef7e16e266a9671c34e27d2e95f970da6fa504071/hsw.js
+[HTTP/3 200  0ms]
+
+13:21:34.070 POST
+https://r.stripe.com/b
+[HTTP/2 200  196ms]
+
+13:21:34.074 GET
+https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/hcaptcha.html#frame=challenge&id=04fi1d7z95lg&host=b.stripecdn.com&sentry=true&reportapi=https://accounts.hcaptcha.com&recaptchacompat=true&custom=false&hl=pt-BR&tplinks=on&andint=off&pstissuer=https://pst-issuer.hcaptcha.com&sitekey=20000000-ffff-ffff-ffff-000000000002&size=invisible&theme=light&origin=https://b.stripecdn.com
+[HTTP/3 200  0ms]
+
+13:21:34.075 GET
+https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/hcaptcha.html#frame=checkbox-invisible
+[HTTP/3 200  0ms]
+
+13:21:34.077 XHRGET
+https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/i18n/pt-BR.json
+[HTTP/3 200  0ms]
+
+13:21:34.089 Partitioned cookie or storage access was provided to “https://b.stripecdn.com/stripethirdparty-srv/assets/v27.10/HCaptchaInvisible.html?id=f1fd8e6b-ce12-4edf-bf18-57f0cf7dab2d&origin=https%3A%2F%2Fjs.stripe.com” because it is loaded in the third-party context and dynamic state partitioning is enabled. api.js:4:47091
+13:21:34.321 Partitioned cookie or storage access was provided to “https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/hcaptcha.html#frame=challenge&id=0wx70nlau6x&host=b.stripecdn.com&sentry=true&reportapi=https%3A%2F%2Faccounts.hcaptcha.com&recaptchacompat=true&custom=false&hl=pt-BR&tplinks=on&andint=off&pstissuer=https%3A%2F%2Fpst-issuer.hcaptcha.com&sitekey=ec637546-e9b8-447a-ab81-b5fb6d228ab8&size=invisible&theme=light&origin=https%3A%2F%2Fb.stripecdn.com” because it is loaded in the third-party context and dynamic state partitioning is enabled. hsw.js:2:98772
+13:21:34.578 POST
+https://r.stripe.com/b
+[HTTP/2 200  194ms]
+
+13:21:34.589  : 
+hcaptcha.html:14:56894
+13:21:34.619 POST
+https://r.stripe.com/b
+[HTTP/2 200  194ms]
+
+13:21:34.663 Partitioned cookie or storage access was provided to “https://newassets.hcaptcha.com/captcha/v1/9294505e05c0e3f54279fc734916bd0b2a243df6/static/hcaptcha.html#frame=challenge&id=135xvgjmap5v&host=b.stripecdn.com&sentry=true&reportapi=https%3A%2F%2Faccounts.hcaptcha.com&recaptchacompat=true&custom=false&hl=pt-BR&tplinks=on&andint=off&pstissuer=https%3A%2F%2Fpst-issuer.hcaptcha.com&sitekey=24ed0064-62cf-4d42-9960-5dd1a41d4e29&size=invisible&theme=light&origin=https%3A%2F%2Fb.stripecdn.com” because it is loaded in the third-party context and dynamic state partitioning is enabled. hsw.js:2:98772
+13:21:34.773 POST
+https://r.stripe.com/b
+[HTTP/2 200  188ms]
+
+13:21:34.790 XHRPOST
+https://api.hcaptcha.com/checksiteconfig?v=9294505e05c0e3f54279fc734916bd0b2a243df6&host=b.stripecdn.com&sitekey=20000000-ffff-ffff-ffff-000000000002&sc=1&swa=1&spst=0
+[HTTP/3 200  122ms]
+
+13:21:34.885 XHRPOST
+https://api.hcaptcha.com/getcaptcha/ec637546-e9b8-447a-ab81-b5fb6d228ab8
+[HTTP/3 200  740ms]
+
+13:21:34.891 XHROPTIONS
+https://api.hcaptcha.com/getcaptcha/ec637546-e9b8-447a-ab81-b5fb6d228ab8
+[HTTP/3 200  100ms]
+
+13:21:34.958 XHRPOST
+https://api.hcaptcha.com/getcaptcha/24ed0064-62cf-4d42-9960-5dd1a41d4e29
+[HTTP/3 200  347ms]
+
+13:21:34.971 XHRPOST
+https://api.hcaptcha.com/getcaptcha/20000000-ffff-ffff-ffff-000000000002
+[HTTP/3 200  150ms]
+
+13:21:34.971 XHRPOST
+https://api.hcaptcha.com/getcaptcha/20000000-ffff-ffff-ffff-000000000002
+[HTTP/3 200  140ms]
+
+13:21:34.975 XHROPTIONS
+https://api.hcaptcha.com/getcaptcha/24ed0064-62cf-4d42-9960-5dd1a41d4e29
+[HTTP/3 200  97ms]
+
+13:21:35.434 Cookie “__cflb” has been rejected because it is in a cross-site context and its “SameSite” is “Lax” or “Strict”. 2 24ed0064-62cf-4d42-9960-5dd1a41d4e29
+13:21:35.499 Erro no mapa de código: Error: URL constructor:  is not a valid URL.
+Stack in the worker:resolveSourceMapURL@resource://devtools/client/shared/source-map-loader/utils/fetchSourceMap.js:56:22
+getOriginalURLs@resource://devtools/client/shared/source-map-loader/source-map.js:73:24
+workerHandler/</<@resource://devtools/client/shared/worker-utils.js:115:52
+workerHandler/<@resource://devtools/client/shared/worker-utils.js:113:13
+
+URL do recurso: wasm:https://newassets.hcaptcha.com/c/2da0f651ee9ae6514d94367ef7e16e266a9671c34e27d2e95f970da6fa504071/hsw.js%20line%202%20%3E%20WebAssembly.compile
+URL do mapa de código: null
+13:21:35.629 POST
+https://r.stripe.com/b
+[HTTP/2 200  191ms]
+
+13:21:35.735 Cookie “__cflb” has been rejected because it is in a cross-site context and its “SameSite” is “Lax” or “Strict”. 2 ec637546-e9b8-447a-ab81-b5fb6d228ab8
+13:21:35.799 Erro no mapa de código: Error: URL constructor:  is not a valid URL.
+Stack in the worker:resolveSourceMapURL@resource://devtools/client/shared/source-map-loader/utils/fetchSourceMap.js:56:22
+getOriginalURLs@resource://devtools/client/shared/source-map-loader/source-map.js:73:24
+workerHandler/</<@resource://devtools/client/shared/worker-utils.js:115:52
+workerHandler/<@resource://devtools/client/shared/worker-utils.js:113:13
+
+URL do recurso: wasm:https://newassets.hcaptcha.com/c/2da0f651ee9ae6514d94367ef7e16e266a9671c34e27d2e95f970da6fa504071/hsw.js%20line%202%20%3E%20WebAssembly.compile
+URL do mapa de código: null
+13:21:36.172 POST
+https://r.stripe.com/b
+[HTTP/2 200  191ms]
+
+13:21:36.485 GET
+https://js.stripe.com/v3/m-outer-3437aaddcdf6922d623e172c2d6f9278.html#url=https://checkout.stripe.com/c/pay/ppage_1RfNywLPOE0QCJajoosgSQWv#fidkdWxOYHwnPyd1blpxYHZxWjA0VzxzX2JJVUpANVRGT2RvT1RcYWZAYUExbnV1YG9wa31XNTNHTUY3N0NKdUpqM05NMFZNa0pSfTFDSWY9bk1qdkw9Qk1CfVdrUEd8UUhTXUhmbGt9YEdKNTVCUk9Qa2JTQScpJ2hsYXYnP34nYnBsYSc%2FJzA1PWdhZDBjKDNhPTIoMTA1YyhnNGFnKDxhPDBhPDAzPWFjNTU2NT01ZicpJ2hwbGEnPyc8NDxkMT0xMigwZzZmKDFmMjYoZ2BkPCg9MTxhNWdgNmA1PDw1NmNnPTMnKSd2bGEnPydjZzA9YDUyZyhmYWQwKDExMWEoZzVmYSg0ZDQ9NjU0PDI8ZjM3PGExMT0neCknZ2BxZHYnP15YKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSd3YGNgd3dgd0p3bGJsayc%2FJ21xcXV2PyoqZGJga2FkaWxzd2ArZGcyYWxibHFkaStmamgrZ3cnKSdpamZkaWAnP2twaWl4JSUl&title=SAFETYBR79&referrer=https://agendalivre.ab7digital.com.br/&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=true&__shared_params__[version]=v3
+[HTTP/3 200  0ms]
+
+13:21:36.499 Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content. m-outer-3437aaddcdf6922d623e172c2d6f9278.html
+13:21:36.523 GET
+https://js.stripe.com/v3/fingerprinted/js/m-outer-15a2b40a058ddff1cffdb63779fe3de1.js
+[HTTP/3 200  0ms]
+
+13:21:36.575 GET
+https://m.stripe.network/inner-preview.html#url=https://checkout.stripe.com/c/pay/ppage_1RfNywLPOE0QCJajoosgSQWv#fidkdWxOYHwnPyd1blpxYHZxWjA0VzxzX2JJVUpANVRGT2RvT1RcYWZAYUExbnV1YG9wa31XNTNHTUY3N0NKdUpqM05NMFZNa0pSfTFDSWY9bk1qdkw9Qk1CfVdrUEd8UUhTXUhmbGt9YEdKNTVCUk9Qa2JTQScpJ2hsYXYnP34nYnBsYSc%2FJzA1PWdhZDBjKDNhPTIoMTA1YyhnNGFnKDxhPDBhPDAzPWFjNTU2NT01ZicpJ2hwbGEnPyc8NDxkMT0xMigwZzZmKDFmMjYoZ2BkPCg9MTxhNWdgNmA1PDw1NmNnPTMnKSd2bGEnPydjZzA9YDUyZyhmYWQwKDExMWEoZzVmYSg0ZDQ9NjU0PDI8ZjM3PGExMT0neCknZ2BxZHYnP15YKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSd3YGNgd3dgd0p3bGJsayc%2FJ21xcXV2PyoqZGJga2FkaWxzd2ArZGcyYWxibHFkaStmamgrZ3cnKSdpamZkaWAnP2twaWl4JSUl&title=SAFETYBR79&referrer=https://agendalivre.ab7digital.com.br/&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=true&__shared_params__[version]=v3
+[HTTP/3 200  51ms]
+
+13:21:36.695 GET
+https://m.stripe.network/out-4.5.44.js
+[HTTP/3 200  87ms]
+
+13:21:36.755 POST
+https://r.stripe.com/b
+[HTTP/2 200  186ms]
+
+13:21:36.805 Error in parsing value for ‘font’.  Declaration dropped. inner-preview.html:1:15
+13:21:36.843 Partitioned cookie or storage access was provided to “https://m.stripe.network/inner-preview.html#url=https%3A%2F%2Fcheckout.stripe.com%2Fc%2Fpay%2Fppage_1RfNywLPOE0QCJajoosgSQWv%23fidkdWxOYHwnPyd1blpxYHZxWjA0VzxzX2JJVUpANVRGT2RvT1RcYWZAYUExbnV1YG9wa31XNTNHTUY3N0NKdUpqM05NMFZNa0pSfTFDSWY9bk1qdkw9Qk1CfVdrUEd8UUhTXUhmbGt9YEdKNTVCUk9Qa2JTQScpJ2hsYXYnP34nYnBsYSc%252FJzA1PWdhZDBjKDNhPTIoMTA1YyhnNGFnKDxhPDBhPDAzPWFjNTU2NT01ZicpJ2hwbGEnPyc8NDxkMT0xMigwZzZmKDFmMjYoZ2BkPCg9MTxhNWdgNmA1PDw1NmNnPTMnKSd2bGEnPydjZzA9YDUyZyhmYWQwKDExMWEoZzVmYSg0ZDQ9NjU0PDI8ZjM3PGExMT0neCknZ2BxZHYnP15YKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSd3YGNgd3dgd0p3bGJsayc%252FJ21xcXV2PyoqZGJga2FkaWxzd2ArZGcyYWxibHFkaStmamgrZ3cnKSdpamZkaWAnP2twaWl4JSUl&title=SAFETYBR79&referrer=https%3A%2F%2Fagendalivre.ab7digital.com.br%2F&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=true&__shared_params__[version]=v3” because it is loaded in the third-party context and dynamic state partitioning is enabled. out-4.5.44.js:1:39660
+13:21:36.848 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  727ms]
+
+13:21:37.585 Avisos de cookies 3
+13:21:37.610 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  183ms]
+
+13:21:37.613 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  232ms]
+
+13:21:37.617 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  281ms]
+
+13:21:38.604 POST
+https://r.stripe.com/b
+[HTTP/2 200  187ms]
+
+13:21:40.454 GET
+https://js.stripe.com/v3/fingerprinted/img/mastercard-4d8844094130711885b5e41b28c9848f.svg
+[HTTP/1.1 200 OK 0ms]
+
+13:21:40.457 Error in parsing value for ‘transform’.  Declaration dropped. 23 ppage_1RfNywLPOE0QCJajoosgSQWv:1:1
+13:21:41.597 POST
+https://r.stripe.com/b
+[HTTP/2 200  183ms]
+
+13:21:43.177 POST
+https://r.stripe.com/b
+[HTTP/2 200  184ms]
+
+13:21:45.266 POST
+https://r.stripe.com/b
+[HTTP/2 200  194ms]
+
+13:21:46.827 POST
+https://r.stripe.com/b
+[HTTP/2 200  193ms]
+
+13:21:53.027 POST
+https://r.stripe.com/b
+[HTTP/2 200  183ms]
+
+13:21:54.209 XHRPOST
+https://api.stripe.com/v1/payment_methods
+[HTTP/2 200  331ms]
+
+13:21:54.559 POST
+https://r.stripe.com/b
+[HTTP/2 200  206ms]
+
+13:21:54.565 XHRPOST
+https://api.stripe.com/v1/payment_pages/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z/confirm
+[HTTP/2 200  3320ms]
+
+13:21:55.221 POST
+https://r.stripe.com/b
+[HTTP/2 200  189ms]
+
+13:21:55.559 POST
+https://r.stripe.com/b
+[HTTP/2 200  194ms]
+
+13:21:57.902 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  249ms]
+
+13:21:58.177 POST
+https://r.stripe.com/b
+[HTTP/2 200  194ms]
+
+13:21:58.681 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  260ms]
+
+13:21:58.911 POST
+https://r.stripe.com/b
+[HTTP/2 200  189ms]
+
+13:21:59.175 POST
+https://r.stripe.com/b
+[HTTP/2 200  188ms]
+
+13:21:59.466 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  268ms]
+
+13:22:00.254 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  250ms]
+
+13:22:00.750 POST
+https://r.stripe.com/b
+[HTTP/2 200  192ms]
+
+13:22:01.028 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  252ms]
+
+13:22:01.949 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  262ms]
+
+13:22:02.314 POST
+https://r.stripe.com/b
+[HTTP/2 200  193ms]
+
+13:22:02.777 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  243ms]
+
+13:22:03.535 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  247ms]
+
+13:22:04.075 POST
+https://r.stripe.com/b
+[HTTP/2 200  186ms]
+
+13:22:04.305 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  266ms]
+
+13:22:05.092 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  252ms]
+
+13:22:05.597 POST
+https://r.stripe.com/b
+[HTTP/2 200  194ms]
+
+13:22:05.873 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  249ms]
+
+13:22:06.649 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  253ms]
+
+13:22:07.143 POST
+https://r.stripe.com/b
+[HTTP/2 200  189ms]
+
+13:22:07.420 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  251ms]
+
+13:22:08.190 XHRGET
+https://api.stripe.com/v1/checkout/sessions/completed_webhook_delivered/cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z?key=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD
+[HTTP/2 200  252ms]
+
+13:22:08.457 POST
+https://r.stripe.com/b
+[HTTP/2 200  202ms]
+
+13:22:09.461 Navegou para https://agendalivre.ab7digital.com.br/app/subscription/success?session_id=cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z
+13:22:09.465 POST
+https://r.stripe.com/b
+
+13:22:09.547 GET
+https://agendalivre.ab7digital.com.br/app/subscription/success?session_id=cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z
+[HTTP/2 200  72ms]
+
+13:22:09.666 Avisos de Content-Security-Policy 2
+13:22:09.694 GET
+https://agendalivre.ab7digital.com.br/assets/index-h-iPsNbA.css
+[HTTP/2 200 OK 0ms]
+
+13:22:09.797 POST
+https://r.stripe.com/b
+[HTTP/2 200  181ms]
+
+13:22:09.799 GET
+https://agendalivre.ab7digital.com.br/assets/index-DnW_v9gq.js
+[HTTP/2 200  0ms]
+
+13:22:09.852 Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key. 3 <anonymous code>:1:145535
+13:22:09.864 GET
+https://js.stripe.com/basil/stripe.js
+[HTTP/3 304  157ms]
+
+13:22:09.887 🔧 Configurando listener de autenticação... index-DnW_v9gq.js:25653:13
+13:22:09.907 🔄 Mudança no estado de autenticação: 
+Object { event: "INITIAL_SESSION", hasSession: true, userId: "612985af-b040-4c72-8d78-ccbe038973b1", email: "comercial@safetybr79.com.br", provider: "email", emailConfirmed: "2025-06-11T01:03:37.905142Z", pathname: "/app/subscription/success", search: {…}, hash: "Sem access_token", timestamp: "2025-06-29T16:22:09.908Z", … }
+index-DnW_v9gq.js:25566:11
+13:22:09.908 🔍 Iniciando mapeamento do usuário... index-DnW_v9gq.js:25491:13
+13:22:09.909 🌐 Testando conectividade com Supabase... index-DnW_v9gq.js:25522:11
+13:22:09.916 🔍 Verificação de sessão inicial: 
+Object { hasSession: true, error: undefined, user_id: "612985af-b040-4c72-8d78-ccbe038973b1", pathname: "/app/subscription/success", hadTokenInUrl: false }
+index-DnW_v9gq.js:25622:11
+13:22:09.958 GET
+https://agendalivre.ab7digital.com.br/assets/SubscriptionSuccessPage-DLWjoEdg.js
+
+13:22:09.978 GET
+https://agendalivre.ab7digital.com.br/assets/card-D6AMFEDa.js
+[HTTP/2 200  0ms]
+
+13:22:09.984 GET
+https://agendalivre.ab7digital.com.br/assets/button-Bc0jfaBG.js
+[HTTP/2 200  0ms]
+
+13:22:09.985 GET
+https://agendalivre.ab7digital.com.br/assets/badge-YGqDxhOK.js
+[HTTP/2 200  0ms]
+
+13:22:09.987 GET
+https://agendalivre.ab7digital.com.br/assets/circle-check-big-DpNMFx2F.js
+[HTTP/2 200  0ms]
+
+13:22:09.988 GET
+https://agendalivre.ab7digital.com.br/assets/arrow-right-BdkwKffC.js
+[HTTP/2 200  0ms]
+
+13:22:09.989 GET
+https://agendalivre.ab7digital.com.br/assets/calendar-BnYPX5Tj.js
+[HTTP/2 200  0ms]
+
+13:22:09.990 GET
+https://agendalivre.ab7digital.com.br/assets/crown-DPcwWeCp.js
+[HTTP/2 200  0ms]
+
+13:22:10.018 GET
+https://agendalivre.ab7digital.com.br/assets/download-COnmjaQe.js
+[HTTP/2 200  0ms]
+
+13:22:10.021 GET
+https://agendalivre.ab7digital.com.br/assets/star-DlkC9MO3.js
+[HTTP/2 200  0ms]
+
+13:22:10.021 GET
+https://agendalivre.ab7digital.com.br/assets/mail-vTZIXdeI.js
+[HTTP/2 200  0ms]
+
+13:22:10.022 GET
+https://agendalivre.ab7digital.com.br/assets/zap-B1tHaepN.js
+[HTTP/2 200  0ms]
+
+13:22:10.070 XHRGET
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/users?select=count&limit=1
+[HTTP/3 200  121ms]
+
+13:22:10.251 GET
+https://js.stripe.com/v3/controller-with-preconnect-3f56af80c8083f35673b1752f599c94c.html#__shared_params__[version]=basil&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&apiVersion=2025-03-31.basil&stripeJsId=ebe85f73-a6ff-455b-81b4-f5e0551db086&stripeObjId=sobj-6aad7ba1-ac3b-4d94-bc96-db4783c0297a&firstStripeInstanceCreatedLatency=6&controllerCount=1&isCheckout=false&stripeJsLoadTime=1751214130134&manualBrowserDeprecationRollout=false&mids[guid]=NA&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https://agendalivre.ab7digital.com.br/app/subscription/success?session_id=cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z&controllerId=__privateStripeController9561
+
+13:22:10.266 GET
+https://agendalivre.ab7digital.com.br/favicon.svg
+
+13:22:10.358 GET
+https://js.stripe.com/v3/fingerprinted/js/shared-f871b65747a089a25cf0374457ca2c25.js
+[HTTP/3 200  0ms]
+
+13:22:10.359 GET
+https://js.stripe.com/v3/fingerprinted/js/controller-with-preconnect-5fa05caa9a253f01ab9035a5962157c7.js
+[HTTP/3 200  0ms]
+
+13:22:10.419 ✅ Conectividade OK index-DnW_v9gq.js:25527:13
+13:22:10.419 🔍 Mapeando usuário: 
+Object { email: "comercial@safetybr79.com.br", id: "612985af-b040-4c72-8d78-ccbe038973b1", provider: "email", timestamp: "2025-06-29T16:22:10.420Z" }
+index-DnW_v9gq.js:25276:11
+13:22:10.419 🔍 Tipo de usuário: 
+Object { isGoogleUser: false, provider: "email" }
+index-DnW_v9gq.js:25289:13
+13:22:10.420 🔍 Iniciando consultas paralelas ao banco... index-DnW_v9gq.js:25293:13
+13:22:10.469 Partitioned cookie or storage access was provided to “https://js.stripe.com/v3/controller-with-preconnect-3f56af80c8083f35673b1752f599c94c.html#__shared_params__[version]=basil&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&apiVersion=2025-03-31.basil&stripeJsId=ebe85f73-a6ff-455b-81b4-f5e0551db086&stripeObjId=sobj-6aad7ba1-ac3b-4d94-bc96-db4783c0297a&firstStripeInstanceCreatedLatency=6&controllerCount=1&isCheckout=false&stripeJsLoadTime=1751214130134&manualBrowserDeprecationRollout=false&mids[guid]=NA&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https%3A%2F%2Fagendalivre.ab7digital.com.br%2Fapp%2Fsubscription%2Fsuccess%3Fsession_id%3Dcs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z&controllerId=__privateStripeController9561” because it is loaded in the third-party context and dynamic state partitioning is enabled. controller-with-preconnect-5fa05caa9a253f01ab9035a5962157c7.js:1:26907
+13:22:10.526 XHRGET
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/professionals?select=*&user_id=eq.612985af-b040-4c72-8d78-ccbe038973b1&order=created_at.desc&limit=1
+[HTTP/3 200  104ms]
+
+13:22:10.526 XHRGET
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/users?select=*&id=eq.612985af-b040-4c72-8d78-ccbe038973b1
+[HTTP/3 200  115ms]
+
+13:22:10.527 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/3 200  52ms]
+
+13:22:10.527 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/3 200  52ms]
+
+13:22:10.531 XHRGET
+https://js.stripe.com/v3/fingerprinted/data/countries_pt-BR-eddd788ff5214ba9e31e71093eaa9626.json
+
+13:22:10.532 XHRGET
+https://js.stripe.com/v3/fingerprinted/data/pt-BR-6b222e35cc404ae6e54c517dd94f6fb7.json
+
+13:22:10.636 POST
+https://r.stripe.com/b
+
+13:22:10.684 Navegou para https://agendalivre.ab7digital.com.br/app
+13:22:10.687 ⏱️ Consultas concluídas em 267ms index-DnW_v9gq.js:25306:13
+13:22:10.687 📊 Resultados das consultas: 
+Object { userData: true, userError: undefined, professional: true, professionalError: undefined, professionalComplete: true }
+index-DnW_v9gq.js:25309:13
+13:22:10.687 🔍 Status do perfil: 
+Object { hasCompleteProfile: true, professionalExists: true, requiredFieldsCheck: true, dbFlag: true }
+index-DnW_v9gq.js:25346:13
+13:22:10.687 ✅ Usuário mapeado: 
+Object { id: "612985af-b040-4c72-8d78-ccbe038973b1", email: "comercial@safetybr79.com.br", hasCompleteProfile: true, role: "client" }
+index-DnW_v9gq.js:25364:13
+13:22:10.688 ✅ Usuário mapeado com sucesso: 
+Object { userId: "612985af-b040-4c72-8d78-ccbe038973b1", email: "comercial@safetybr79.com.br", hasCompleteProfile: true, role: "client", mappingTime: "779ms", timestamp: "2025-06-29T16:22:10.688Z" }
+index-DnW_v9gq.js:25501:13
+13:22:10.690 🚀 Analisando redirecionamento após login... 
+Object { hasCompleteProfile: true, currentPath: "/app/subscription/success", userRole: "client", isGoogleUser: false, isOAuthCallback: false, urlParams: {…}, hashParams: "Sem access_token" }
+index-DnW_v9gq.js:25463:11
+13:22:10.691 ✅ Perfil completo, redirecionando para app... index-DnW_v9gq.js:25485:13
+13:22:10.735 GET
+https://agendalivre.ab7digital.com.br/app
+[HTTP/2 304  75ms]
+
+13:22:10.773 POST
+https://r.stripe.com/b
+
+13:22:10.774 POST
+https://r.stripe.com/b
+
+13:22:10.775 XHRGET
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/subscriptions?select=id,plan_id,stripe_subscription_id,stripe_customer_id,status,current_period_end,cancel_at_period_end,plans(code,name,price)&user_id=eq.612985af-b040-4c72-8d78-ccbe038973b1&status=eq.active&order=created_at.desc&limit=1
+
+13:22:10.819 Avisos de Content-Security-Policy 2
+13:22:10.826 GET
+https://agendalivre.ab7digital.com.br/assets/index-h-iPsNbA.css
+[HTTP/2 200 OK 0ms]
+
+13:22:10.934 GET
+https://agendalivre.ab7digital.com.br/assets/index-DnW_v9gq.js
+[HTTP/2 200  0ms]
+
+13:22:10.941 POST
+https://r.stripe.com/b
+[HTTP/2 200  193ms]
+
+13:22:10.984 Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key. 3 <anonymous code>:1:145535
+13:22:11.005 GET
+https://js.stripe.com/basil/stripe.js
+[HTTP/3 200  0ms]
+
+13:22:11.017 GET
+https://agendalivre.ab7digital.com.br/assets/Auth-Ddq_iBm9.css
+[HTTP/2 200 OK 0ms]
+
+13:22:11.037 🔧 Configurando listener de autenticação... index-DnW_v9gq.js:25653:13
+13:22:11.093 🔄 Mudança no estado de autenticação: 
+Object { event: "INITIAL_SESSION", hasSession: true, userId: "612985af-b040-4c72-8d78-ccbe038973b1", email: "comercial@safetybr79.com.br", provider: "email", emailConfirmed: "2025-06-11T01:03:37.905142Z", pathname: "/app", search: {}, hash: "Sem access_token", timestamp: "2025-06-29T16:22:11.094Z", … }
+index-DnW_v9gq.js:25566:11
+13:22:11.093 🔍 Iniciando mapeamento do usuário... index-DnW_v9gq.js:25491:13
+13:22:11.093 🌐 Testando conectividade com Supabase... index-DnW_v9gq.js:25522:11
+13:22:11.096 🔍 Verificação de sessão inicial: 
+Object { hasSession: true, error: undefined, user_id: "612985af-b040-4c72-8d78-ccbe038973b1", pathname: "/app", hadTokenInUrl: false }
+index-DnW_v9gq.js:25622:11
+13:22:11.154 GET
+https://agendalivre.ab7digital.com.br/assets/AppRoutes-BRJou4ju.js
+[HTTP/2 200  0ms]
+
+13:22:11.155 GET
+https://agendalivre.ab7digital.com.br/assets/DashboardNew-CEnyaBt8.js
+[HTTP/2 200  0ms]
+
+13:22:11.156 GET
+https://agendalivre.ab7digital.com.br/assets/card-D6AMFEDa.js
+[HTTP/2 200  0ms]
+
+13:22:11.157 GET
+https://agendalivre.ab7digital.com.br/assets/crown-DPcwWeCp.js
+[HTTP/2 200  0ms]
+
+13:22:11.158 GET
+https://agendalivre.ab7digital.com.br/assets/calendar-BnYPX5Tj.js
+[HTTP/2 200  0ms]
+
+13:22:11.160 GET
+https://agendalivre.ab7digital.com.br/assets/circle-check-big-DpNMFx2F.js
+[HTTP/2 200  0ms]
+
+13:22:11.160 GET
+https://agendalivre.ab7digital.com.br/assets/users-B1Yn3mO6.js
+[HTTP/2 200  0ms]
+
+13:22:11.163 GET
+https://agendalivre.ab7digital.com.br/assets/circle-alert-BtmBrnfX.js
+[HTTP/2 200  0ms]
+
+13:22:11.165 GET
+https://agendalivre.ab7digital.com.br/assets/index-BsZLPpqI.js
+[HTTP/2 200  0ms]
+
+13:22:11.167 GET
+https://agendalivre.ab7digital.com.br/assets/index-D0dZ5SKi.js
+[HTTP/2 200  0ms]
+
+13:22:11.168 GET
+https://agendalivre.ab7digital.com.br/assets/index-D_-IYhSD.js
+[HTTP/2 200  0ms]
+
+13:22:11.169 GET
+https://agendalivre.ab7digital.com.br/assets/trending-up-HMBjh7Rf.js
+[HTTP/2 200  0ms]
+
+13:22:11.174 GET
+https://agendalivre.ab7digital.com.br/assets/Table-DnteXz4T.js
+[HTTP/2 200  0ms]
+
+13:22:11.175 GET
+https://agendalivre.ab7digital.com.br/assets/Auth-BK1vkgXM.js
+[HTTP/2 200  0ms]
+
+13:22:11.177 GET
+https://agendalivre.ab7digital.com.br/assets/input-BluB7dP5.js
+[HTTP/2 200  0ms]
+
+13:22:11.177 GET
+https://agendalivre.ab7digital.com.br/assets/button-Bc0jfaBG.js
+[HTTP/2 200  0ms]
+
+13:22:11.185 GET
+https://agendalivre.ab7digital.com.br/assets/label-YgHnScHJ.js
+[HTTP/2 200  0ms]
+
+13:22:11.189 GET
+https://agendalivre.ab7digital.com.br/assets/mail-vTZIXdeI.js
+[HTTP/2 200  0ms]
+
+13:22:11.212 GET
+https://agendalivre.ab7digital.com.br/assets/user-HruPKOPo.js
+[HTTP/2 200  0ms]
+
+13:22:11.218 GET
+https://agendalivre.ab7digital.com.br/assets/TypewriterEffect-C_s6Gl-f.js
+[HTTP/2 200  0ms]
+
+13:22:11.219 GET
+https://agendalivre.ab7digital.com.br/assets/arrow-left-Cc2M6VzR.js
+[HTTP/2 200  0ms]
+
+13:22:11.220 GET
+https://agendalivre.ab7digital.com.br/assets/star-DlkC9MO3.js
+[HTTP/2 200  0ms]
+
+13:22:11.221 GET
+https://agendalivre.ab7digital.com.br/assets/useProfessional-DvGLRMgj.js
+[HTTP/2 200  0ms]
+
+13:22:11.222 GET
+https://agendalivre.ab7digital.com.br/assets/whatsappInstanceManager-DzsFLekp.js
+[HTTP/2 200  0ms]
+
+13:22:11.223 GET
+https://agendalivre.ab7digital.com.br/assets/SystemMonitoring-B0YPyVrr.js
+[HTTP/2 200  0ms]
+
+13:22:11.223 GET
+https://agendalivre.ab7digital.com.br/assets/clock-CUivc7r3.js
+[HTTP/2 200  0ms]
+
+13:22:11.224 GET
+https://agendalivre.ab7digital.com.br/assets/badge-YGqDxhOK.js
+[HTTP/2 200  0ms]
+
+13:22:11.225 GET
+https://agendalivre.ab7digital.com.br/assets/select-DYxydMvO.js
+[HTTP/2 200  0ms]
+
+13:22:11.230 GET
+https://agendalivre.ab7digital.com.br/assets/index-B5CbEXop.js
+[HTTP/2 200  0ms]
+
+13:22:11.238 GET
+https://agendalivre.ab7digital.com.br/assets/check-VSvbYpHR.js
+[HTTP/2 200  0ms]
+
+13:22:11.240 GET
+https://agendalivre.ab7digital.com.br/assets/alert-IrkG418L.js
+[HTTP/2 200  0ms]
+
+13:22:11.241 GET
+https://agendalivre.ab7digital.com.br/assets/search-D-uUTmjF.js
+[HTTP/2 200  0ms]
+
+13:22:11.270 GET
+https://agendalivre.ab7digital.com.br/assets/refresh-cw-XTegI_3G.js
+[HTTP/2 200  0ms]
+
+13:22:11.271 GET
+https://agendalivre.ab7digital.com.br/assets/textarea-NiGIeufQ.js
+[HTTP/2 200  0ms]
+
+13:22:11.272 GET
+https://agendalivre.ab7digital.com.br/assets/triangle-alert-NwlrNzb0.js
+[HTTP/2 200  0ms]
+
+13:22:11.272 GET
+https://agendalivre.ab7digital.com.br/assets/tabs-B2jp-tnE.js
+[HTTP/2 200  0ms]
+
+13:22:11.273 GET
+https://agendalivre.ab7digital.com.br/assets/globe-XQNV472U.js
+[HTTP/2 200  0ms]
+
+13:22:11.273 GET
+https://agendalivre.ab7digital.com.br/assets/shield-CGy_1u93.js
+[HTTP/2 200  0ms]
+
+13:22:11.274 GET
+https://agendalivre.ab7digital.com.br/assets/supabaseHelpers-BWIcR0ep.js
+[HTTP/2 200  0ms]
+
+13:22:11.274 GET
+https://agendalivre.ab7digital.com.br/assets/log-out-DVy5tkEw.js
+[HTTP/2 200  0ms]
+
+13:22:11.276 GET
+https://agendalivre.ab7digital.com.br/assets/WhatsAppConnectionNew-PfEdgNlb.js
+[HTTP/2 200  0ms]
+
+13:22:11.277 GET
+https://agendalivre.ab7digital.com.br/assets/info-CWUI43F2.js
+[HTTP/2 200  0ms]
+
+13:22:11.277 GET
+https://agendalivre.ab7digital.com.br/assets/key-CpakGQd4.js
+[HTTP/2 200  0ms]
+
+13:22:11.279 GET
+https://agendalivre.ab7digital.com.br/assets/qr-code-L9USRkfq.js
+[HTTP/2 200  0ms]
+
+13:22:11.281 GET
+https://agendalivre.ab7digital.com.br/assets/phone-CpT1cd8i.js
+[HTTP/2 200  0ms]
+
+13:22:11.288 GET
+https://agendalivre.ab7digital.com.br/assets/download-COnmjaQe.js
+[HTTP/2 200  0ms]
+
+13:22:11.289 GET
+https://agendalivre.ab7digital.com.br/assets/zap-B1tHaepN.js
+[HTTP/2 200  0ms]
+
+13:22:11.290 GET
+https://agendalivre.ab7digital.com.br/assets/credit-card-BZUXjY9J.js
+[HTTP/2 200  0ms]
+
+13:22:11.290 GET
+https://agendalivre.ab7digital.com.br/assets/smartphone-ByThpv-f.js
+[HTTP/2 200  0ms]
+
+13:22:11.291 GET
+https://agendalivre.ab7digital.com.br/assets/PlansPage-DtHHp6je.js
+[HTTP/2 200  0ms]
+
+13:22:11.292 GET
+https://agendalivre.ab7digital.com.br/assets/proxy-CN6q5M_1.js
+[HTTP/2 200  0ms]
+
+13:22:11.293 GET
+https://agendalivre.ab7digital.com.br/assets/map-pin-D9TZI1Rt.js
+[HTTP/2 200  0ms]
+
+13:22:11.294 GET
+https://agendalivre.ab7digital.com.br/assets/SubscriptionPage-unN1HSy6.js
+[HTTP/2 200  0ms]
+
+13:22:11.371 XHRGET
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/users?select=count&limit=1
+[HTTP/3 200  104ms]
+
+13:22:11.541 GET
+https://js.stripe.com/v3/controller-with-preconnect-3f56af80c8083f35673b1752f599c94c.html#__shared_params__[version]=basil&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&apiVersion=2025-03-31.basil&stripeJsId=7ea8f8e1-5f7b-47ac-8db7-3913119b7412&stripeObjId=sobj-43e55441-da85-4d24-9bbd-77147128d521&firstStripeInstanceCreatedLatency=12&controllerCount=1&isCheckout=false&stripeJsLoadTime=1751214131207&manualBrowserDeprecationRollout=false&mids[guid]=NA&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https://agendalivre.ab7digital.com.br/app&controllerId=__privateStripeController8871
+[HTTP/3 200  0ms]
+
+13:22:11.576 Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key. 2 <anonymous code>:1:145535
+13:22:11.861 ✅ Conectividade OK index-DnW_v9gq.js:25527:13
+13:22:11.862 🔍 Mapeando usuário: 
+Object { email: "comercial@safetybr79.com.br", id: "612985af-b040-4c72-8d78-ccbe038973b1", provider: "email", timestamp: "2025-06-29T16:22:11.862Z" }
+index-DnW_v9gq.js:25276:11
+13:22:11.862 🔍 Tipo de usuário: 
+Object { isGoogleUser: false, provider: "email" }
+index-DnW_v9gq.js:25289:13
+13:22:11.863 🔍 Iniciando consultas paralelas ao banco... index-DnW_v9gq.js:25293:13
+13:22:11.874 GET
+https://agendalivre.ab7digital.com.br/favicon.svg
+[HTTP/2 200  0ms]
+
+13:22:11.944 Erro no mapa de código: Error: request failed with status 404
+Stack in the worker:networkRequest@resource://devtools/client/shared/source-map-loader/utils/network-request.js:43:9
+
+URL do recurso: https://agendalivre.ab7digital.com.br/%3Canonymous%20code%3E
+URL do mapa de código: installHook.js.map
+13:22:11.954 XHRGET
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/users?select=*&id=eq.612985af-b040-4c72-8d78-ccbe038973b1
+[HTTP/3 200  114ms]
+
+13:22:11.955 GET
+https://js.stripe.com/v3/fingerprinted/js/shared-f871b65747a089a25cf0374457ca2c25.js
+[HTTP/3 200  0ms]
+
+13:22:11.955 XHRGET
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/professionals?select=*&user_id=eq.612985af-b040-4c72-8d78-ccbe038973b1&order=created_at.desc&limit=1
+[HTTP/3 200  93ms]
+
+13:22:11.956 GET
+https://js.stripe.com/v3/fingerprinted/js/controller-with-preconnect-5fa05caa9a253f01ab9035a5962157c7.js
+[HTTP/3 200  0ms]
+
+13:22:12.052 Partitioned cookie or storage access was provided to “https://js.stripe.com/v3/controller-with-preconnect-3f56af80c8083f35673b1752f599c94c.html#__shared_params__[version]=basil&apiKey=pk_test_51R9vZgLPOE0QCJajJQYdcEdD4kppejunxR06BHC22FOpOo6KH5SHnOWx4FLc8kHosI8GHGxRnUByTMVXMcinxeBO00GWJUngVD&apiVersion=2025-03-31.basil&stripeJsId=7ea8f8e1-5f7b-47ac-8db7-3913119b7412&stripeObjId=sobj-43e55441-da85-4d24-9bbd-77147128d521&firstStripeInstanceCreatedLatency=12&controllerCount=1&isCheckout=false&stripeJsLoadTime=1751214131207&manualBrowserDeprecationRollout=false&mids[guid]=NA&mids[muid]=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&mids[sid]=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&referrer=https%3A%2F%2Fagendalivre.ab7digital.com.br%2Fapp&controllerId=__privateStripeController8871” because it is loaded in the third-party context and dynamic state partitioning is enabled. controller-with-preconnect-5fa05caa9a253f01ab9035a5962157c7.js:1:26907
+13:22:12.093 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/3 200  0ms]
+
+13:22:12.094 XHRGET
+https://js.stripe.com/v3/.deploy_status_henson.json
+[HTTP/3 200  0ms]
+
+13:22:12.100 XHRGET
+https://js.stripe.com/v3/fingerprinted/data/countries_pt-BR-eddd788ff5214ba9e31e71093eaa9626.json
+[HTTP/3 200  0ms]
+
+13:22:12.101 XHRGET
+https://js.stripe.com/v3/fingerprinted/data/pt-BR-6b222e35cc404ae6e54c517dd94f6fb7.json
+[HTTP/3 200  0ms]
+
+13:22:12.106 ⏱️ Consultas concluídas em 243ms index-DnW_v9gq.js:25306:13
+13:22:12.106 📊 Resultados das consultas: 
+Object { userData: true, userError: undefined, professional: true, professionalError: undefined, professionalComplete: true }
+index-DnW_v9gq.js:25309:13
+13:22:12.107 🔍 Status do perfil: 
+Object { hasCompleteProfile: true, professionalExists: true, requiredFieldsCheck: true, dbFlag: true }
+index-DnW_v9gq.js:25346:13
+13:22:12.107 ✅ Usuário mapeado: 
+Object { id: "612985af-b040-4c72-8d78-ccbe038973b1", email: "comercial@safetybr79.com.br", hasCompleteProfile: true, role: "client" }
+index-DnW_v9gq.js:25364:13
+13:22:12.107 ✅ Usuário mapeado com sucesso: 
+Object { userId: "612985af-b040-4c72-8d78-ccbe038973b1", email: "comercial@safetybr79.com.br", hasCompleteProfile: true, role: "client", mappingTime: "1013ms", timestamp: "2025-06-29T16:22:12.107Z" }
+index-DnW_v9gq.js:25501:13
+13:22:12.107 🚀 Analisando redirecionamento após login... 
+Object { hasCompleteProfile: true, currentPath: "/app", userRole: "client", isGoogleUser: false, isOAuthCallback: false, urlParams: {}, hashParams: "Sem access_token" }
+index-DnW_v9gq.js:25463:11
+13:22:12.107 ✅ Já está na página correta (app) com perfil completo index-DnW_v9gq.js:25473:13
+13:22:12.146 GET
+https://agendalivre.ab7digital.com.br/assets/echarts-module-DEe7KT0c.js
+[HTTP/2 200  0ms]
+
+13:22:12.159 ⏰ Configurando auto logout de 20 minutos index-DnW_v9gq.js:26571:13
+13:22:12.235 POST
+https://r.stripe.com/b
+[HTTP/2 200  192ms]
+
+13:22:12.236 XHRPOST
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/rpc/get_user_plan_limits
+[HTTP/3 200  103ms]
+
+13:22:12.237 XHRGET
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/subscriptions?select=id,plan_id,stripe_subscription_id,stripe_customer_id,status,current_period_end,cancel_at_period_end,plans(code,name,price)&user_id=eq.612985af-b040-4c72-8d78-ccbe038973b1&status=eq.active&order=created_at.desc&limit=1
+[HTTP/3 200  102ms]
+
+13:22:12.237 XHRPOST
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/rpc/get_user_plan_limits
+[HTTP/3 200  102ms]
+
+13:22:12.402 XHRPOST
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/rpc/get_user_plan_limits
+[HTTP/3 200  99ms]
+
+13:22:12.403 XHRGET
+https://oujlbmfqsgwsxddgualz.supabase.co/rest/v1/subscriptions?select=id,plan_id,status,current_period_end,cancel_at_period_end,plans(code,name,price)&user_id=eq.612985af-b040-4c72-8d78-ccbe038973b1&status=eq.active&order=created_at.desc&limit=1
+[HTTP/3 200  178ms]
+
+13:22:13.154 POST
+https://r.stripe.com/b
+[HTTP/2 200  182ms]
+
+13:22:13.154 POST
+https://r.stripe.com/b
+[HTTP/2 200  182ms]
+
+13:22:16.259 GET
+https://js.stripe.com/v3/m-outer-3437aaddcdf6922d623e172c2d6f9278.html#url=https://agendalivre.ab7digital.com.br/app&title=Agenda Livre - Sistema de Agendamento Inteligente&referrer=https://agendalivre.ab7digital.com.br/app/subscription/success?session_id=cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=false&__shared_params__[version]=basil
+[HTTP/3 200  0ms]
+
+13:22:16.343 GET
+https://js.stripe.com/v3/fingerprinted/js/m-outer-15a2b40a058ddff1cffdb63779fe3de1.js
+[HTTP/3 200  0ms]
+
+13:22:16.384 GET
+https://m.stripe.network/inner.html#url=https://agendalivre.ab7digital.com.br/app&title=Agenda Livre - Sistema de Agendamento Inteligente&referrer=https://agendalivre.ab7digital.com.br/app/subscription/success?session_id=cs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=false&__shared_params__[version]=basil
+[HTTP/2 200  0ms]
+
+13:22:16.434 GET
+https://m.stripe.network/out-4.5.44.js
+[HTTP/2 200  0ms]
+
+13:22:16.465 XHRPOST
+https://m.stripe.com/6
+[HTTP/2 200  185ms]
+
+13:22:16.479 Partitioned cookie or storage access was provided to “https://m.stripe.network/inner.html#url=https%3A%2F%2Fagendalivre.ab7digital.com.br%2Fapp&title=Agenda%20Livre%20-%20Sistema%20de%20Agendamento%20Inteligente&referrer=https%3A%2F%2Fagendalivre.ab7digital.com.br%2Fapp%2Fsubscription%2Fsuccess%3Fsession_id%3Dcs_test_a1X2ukp2ff8TG9qMtpVlLb9qCDvVs9JjkXpiqNUZqSSrQznLcY13uUGU8z&muid=919a4847-5b3c-4c73-bea9-849d0be3e09903fb86&sid=fb58e07b-cda5-444d-b0cd-1a18301979c629d448&version=6&preview=false&__shared_params__[version]=basil” because it is loaded in the third-party context and dynamic state partitioning is enabled. out-4.5.44.js:1:39660
+13:22:16.656 Avisos de cookies 2
+13:22:17.693 POST
+https://r.stripe.com/b
+[HTTP/2 200  188ms]
+

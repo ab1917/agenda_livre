@@ -1,0 +1,444 @@
+{
+  "name": "WhatsApp Auto Scheduling Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp/auto-schedule",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "webhook-auto-schedule",
+      "name": "Webhook Auto Schedule",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "whatsapp-auto-schedule",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "webhook-auth",
+          "name": "Webhook Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log do payload recebido\nconsole.log('📅 Webhook de agendamento automático recebido:', JSON.stringify($json, null, 2));\n\n// Validação dos dados obrigatórios\nif (!$json.professional_id) {\n  throw new Error('❌ professional_id é obrigatório');\n}\n\nif (!$json.client_phone) {\n  throw new Error('❌ client_phone é obrigatório');\n}\n\nif (!$json.service_id) {\n  throw new Error('❌ service_id é obrigatório');\n}\n\nif (!$json.preferred_date) {\n  throw new Error('❌ preferred_date é obrigatório');\n}\n\n// Normalizar número de telefone\nlet phone = $json.client_phone.toString().replace(/\\D/g, '');\n\n// Adicionar código do país se não estiver presente\nif (phone.length === 11 && phone.startsWith('11')) {\n  phone = '55' + phone;\n} else if (phone.length === 10) {\n  phone = '5511' + phone;\n} else if (phone.length === 11 && !phone.startsWith('55')) {\n  phone = '55' + phone;\n}\n\n$json.client_phone = phone;\nconsole.log('📱 Telefone normalizado:', phone);\n\n// Validar formato da data\nconst dateRegex = /^\\d{4}-\\d{2}-\\d{2}$/;\nif (!dateRegex.test($json.preferred_date)) {\n  throw new Error('❌ preferred_date deve estar no formato YYYY-MM-DD');\n}\n\nconsole.log('✅ Dados validados com sucesso');\nreturn items;"
+      },
+      "id": "validate-auto-schedule-data",
+      "name": "Validar Dados",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "services",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.service_id }}"
+            },
+            {
+              "keyName": "professional_id",
+              "keyValue": "={{ $json.professional_id }}"
+            }
+          ]
+        }
+      },
+      "id": "get-service",
+      "name": "Buscar Serviço",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "available_times",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "professional_id",
+              "keyValue": "={{ $json.professional_id }}"
+            },
+            {
+              "keyName": "date",
+              "keyValue": "={{ $json.preferred_date }}"
+            },
+            {
+              "keyName": "is_available",
+              "keyValue": true
+            }
+          ]
+        },
+        "sort": {
+          "sortKey": "time",
+          "sortDirection": "asc"
+        }
+      },
+      "id": "get-available-times",
+      "name": "Buscar Horários Disponíveis",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [900, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combineOperation": "all"
+        }
+      },
+      "id": "check-availability",
+      "name": "Verificar Disponibilidade",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Selecionar o primeiro horário disponível\nconst availableTimes = $input.all();\nconst service = $('Buscar Serviço').item.json;\nconst requestData = $('Validar Dados').item.json;\n\nif (availableTimes.length === 0) {\n  throw new Error('❌ Nenhum horário disponível encontrado para a data solicitada');\n}\n\n// Pegar o primeiro horário disponível\nconst selectedTime = availableTimes[0].json;\n\n// Preparar dados do agendamento\nconst appointmentData = {\n  professional_id: requestData.professional_id,\n  service_id: requestData.service_id,\n  client_name: requestData.client_name || 'Cliente WhatsApp',\n  client_phone: requestData.client_phone,\n  client_email: requestData.client_email || null,\n  date: requestData.preferred_date,\n  time: selectedTime.time,\n  duration: service.duration || 60,\n  price: service.price || 0,\n  status: 'pending',\n  source: 'whatsapp_auto',\n  notes: requestData.notes || 'Agendamento automático via WhatsApp',\n  created_at: new Date().toISOString(),\n  updated_at: new Date().toISOString()\n};\n\nconsole.log('📅 Dados do agendamento preparados:', appointmentData);\n\nreturn [{\n  json: {\n    ...appointmentData,\n    selected_time_id: selectedTime.id,\n    service_name: service.name,\n    service_duration: service.duration\n  }\n}];"
+      },
+      "id": "prepare-appointment",
+      "name": "Preparar Agendamento",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1340, 200]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "appointments",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "professional_id",
+              "fieldValue": "={{ $json.professional_id }}"
+            },
+            {
+              "fieldId": "service_id",
+              "fieldValue": "={{ $json.service_id }}"
+            },
+            {
+              "fieldId": "client_name",
+              "fieldValue": "={{ $json.client_name }}"
+            },
+            {
+              "fieldId": "client_phone",
+              "fieldValue": "={{ $json.client_phone }}"
+            },
+            {
+              "fieldId": "client_email",
+              "fieldValue": "={{ $json.client_email }}"
+            },
+            {
+              "fieldId": "date",
+              "fieldValue": "={{ $json.date }}"
+            },
+            {
+              "fieldId": "time",
+              "fieldValue": "={{ $json.time }}"
+            },
+            {
+              "fieldId": "duration",
+              "fieldValue": "={{ $json.duration }}"
+            },
+            {
+              "fieldId": "price",
+              "fieldValue": "={{ $json.price }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "={{ $json.status }}"
+            },
+            {
+              "fieldId": "source",
+              "fieldValue": "={{ $json.source }}"
+            },
+            {
+              "fieldId": "notes",
+              "fieldValue": "={{ $json.notes }}"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{ $json.created_at }}"
+            },
+            {
+              "fieldId": "updated_at",
+              "fieldValue": "={{ $json.updated_at }}"
+            }
+          ]
+        }
+      },
+      "id": "create-appointment",
+      "name": "Criar Agendamento",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1560, 200],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "available_times",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "equals",
+              "keyValue": "={{ $('Preparar Agendamento').item.json.selected_time_id }}"
+            }
+          ]
+        },
+        "updateFields": {
+          "is_available": false,
+          "appointment_id": "={{ $json.id }}",
+          "updated_at": "={{ new Date().toISOString() }}"
+        }
+      },
+      "id": "update-availability",
+      "name": "Atualizar Disponibilidade",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1780, 200],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Preparar mensagem de confirmação do agendamento\nconst appointment = $('Criar Agendamento').item.json;\nconst preparedData = $('Preparar Agendamento').item.json;\n\n// Formatar data e hora\nconst appointmentDate = new Date(appointment.date);\nconst weekdays = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];\nconst months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];\n\nconst formattedDate = {\n  weekday: weekdays[appointmentDate.getDay()],\n  day: appointmentDate.getDate().toString().padStart(2, '0'),\n  month: months[appointmentDate.getMonth()],\n  year: appointmentDate.getFullYear(),\n  short: appointmentDate.toLocaleDateString('pt-BR')\n};\n\n// Mensagem de confirmação\nconst message = `✅ *Agendamento Confirmado!*\n\nOlá ${appointment.client_name}! 👋\n\nSeu agendamento foi realizado com sucesso:\n\n📅 *Data:* ${formattedDate.weekday}, ${formattedDate.day} de ${formattedDate.month}\n⏰ *Horário:* ${appointment.time}\n💼 *Serviço:* ${preparedData.service_name}\n⏱️ *Duração:* ${preparedData.service_duration} minutos\n💰 *Valor:* R$ ${appointment.price.toFixed(2)}\n\n📋 *Código do Agendamento:* #${appointment.id}\n\nVocê receberá um lembrete 24h antes do seu agendamento.\n\nPara cancelar ou reagendar, entre em contato conosco.\n\nObrigado! 😊`;\n\nreturn [{\n  json: {\n    phone: appointment.client_phone,\n    message: message,\n    appointment_id: appointment.id,\n    professional_id: appointment.professional_id\n  }\n}];"
+      },
+      "id": "prepare-confirmation-message",
+      "name": "Preparar Mensagem Confirmação",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [2000, 200]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Preparar mensagem de erro quando não há horários disponíveis\nconst requestData = $('Validar Dados').item.json;\nconst service = $('Buscar Serviço').item.json;\n\n// Formatar data solicitada\nconst requestedDate = new Date(requestData.preferred_date);\nconst formattedDate = requestedDate.toLocaleDateString('pt-BR');\n\n// Mensagem de indisponibilidade\nconst message = `❌ *Horário Indisponível*\n\nOlá! 👋\n\nInfelizmente não temos horários disponíveis para o serviço *${service.name}* na data ${formattedDate}.\n\nPor favor, escolha uma das opções:\n\n📅 Solicite uma nova data\n📞 Entre em contato para verificar outras opções\n⏰ Consulte nossa agenda online\n\nEstamos aqui para ajudar! 😊`;\n\nreturn [{\n  json: {\n    phone: requestData.client_phone,\n    message: message,\n    appointment_id: null,\n    professional_id: requestData.professional_id,\n    error_type: 'no_availability'\n  }\n}];"
+      },
+      "id": "prepare-error-message",
+      "name": "Preparar Mensagem Erro",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1340, 400]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "automation_logs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "appointment_id",
+              "fieldValue": "={{ $json.appointment_id }}"
+            },
+            {
+              "fieldId": "professional_id",
+              "fieldValue": "={{ $json.professional_id }}"
+            },
+            {
+              "fieldId": "action_type",
+              "fieldValue": "auto_schedule"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "={{ $json.appointment_id ? 'success' : 'failed' }}"
+            },
+            {
+              "fieldId": "message_content",
+              "fieldValue": "={{ $json.message }}"
+            },
+            {
+              "fieldId": "phone_number",
+              "fieldValue": "={{ $json.phone }}"
+            },
+            {
+              "fieldId": "error_message",
+              "fieldValue": "={{ $json.error_type || null }}"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            }
+          ]
+        }
+      },
+      "id": "log-auto-schedule",
+      "name": "Registrar Log",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2220, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Auto Schedule": {
+      "main": [
+        [
+          {
+            "node": "Validar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Dados": {
+      "main": [
+        [
+          {
+            "node": "Buscar Serviço",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Serviço": {
+      "main": [
+        [
+          {
+            "node": "Buscar Horários Disponíveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Horários Disponíveis": {
+      "main": [
+        [
+          {
+            "node": "Verificar Disponibilidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Disponibilidade": {
+      "main": [
+        [
+          {
+            "node": "Preparar Agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar Mensagem Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Agendamento": {
+      "main": [
+        [
+          {
+            "node": "Criar Agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Agendamento": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Disponibilidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Disponibilidade": {
+      "main": [
+        [
+          {
+            "node": "Preparar Mensagem Confirmação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Mensagem Confirmação": {
+      "main": [
+        [
+          {
+            "node": "Registrar Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Mensagem Erro": {
+      "main": [
+        [
+          {
+            "node": "Registrar Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "America/Sao_Paulo"
+  },
+  "versionId": "1"
+}

@@ -1,0 +1,155 @@
+{
+  "domain": "voceagenda.app",
+  "dns_records": [
+    {
+      "type": "A",
+      "name": "@",
+      "content": "[IP_DO_SERVIDOR]",
+      "proxied": true,
+      "ttl": 1,
+      "comment": "Root domain"
+    },
+    {
+      "type": "A",
+      "name": "www",
+      "content": "[IP_DO_SERVIDOR]",
+      "proxied": true,
+      "ttl": 1,
+      "comment": "WWW subdomain"
+    },
+    {
+      "type": "CNAME",
+      "name": "api",
+      "content": "voceagenda.app",
+      "proxied": true,
+      "ttl": 1,
+      "comment": "API subdomain"
+    }
+  ],
+  "ssl_tls": {
+    "mode": "full_strict",
+    "edge_certificates": {
+      "always_use_https": true,
+      "http_strict_transport_security": {
+        "enabled": true,
+        "max_age": 15552000,
+        "include_subdomains": true,
+        "preload": true,
+        "nosniff": true
+      },
+      "minimum_tls_version": "1.2",
+      "opportunistic_encryption": true,
+      "tls_1_3": true,
+      "automatic_https_rewrites": true
+    }
+  },
+  "page_rules": [
+    {
+      "priority": 1,
+      "status": "active",
+      "targets": [
+        {
+          "target": "url",
+          "constraint": {
+            "operator": "matches",
+            "value": "http://*voceagenda.app/*"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "always_use_https"
+        }
+      ]
+    },
+    {
+      "priority": 2,
+      "status": "active",
+      "targets": [
+        {
+          "target": "url",
+          "constraint": {
+            "operator": "matches",
+            "value": "www.voceagenda.app/*"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "forwarding_url",
+          "value": {
+            "url": "https://voceagenda.app/$1",
+            "status_code": 301
+          }
+        }
+      ]
+    },
+    {
+      "priority": 3,
+      "status": "active",
+      "targets": [
+        {
+          "target": "url",
+          "constraint": {
+            "operator": "matches",
+            "value": "*voceagenda.app/*"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "forwarding_url",
+          "value": {
+            "url": "https://voceagenda.app/$1",
+            "status_code": 301
+          }
+        }
+      ]
+    }
+  ],
+  "firewall_rules": [
+    {
+      "description": "Rate limiting - 100 requests per 10 minutes",
+      "expression": "(http.request.uri.path contains \"/api/\")",
+      "action": "challenge",
+      "priority": 1
+    },
+    {
+      "description": "Block known bad bots",
+      "expression": "(cf.client.bot)",
+      "action": "block",
+      "priority": 2
+    }
+  ],
+  "security": {
+    "security_level": "medium",
+    "bot_fight_mode": true,
+    "challenge_passage": 1800,
+    "browser_integrity_check": true,
+    "privacy_pass_support": true
+  },
+  "speed": {
+    "auto_minify": {
+      "js": true,
+      "css": true,
+      "html": true
+    },
+    "brotli": true,
+    "rocket_loader": false,
+    "mirage": true,
+    "polish": "lossless"
+  },
+  "caching": {
+    "caching_level": "standard",
+    "browser_cache_ttl": 14400,
+    "always_online": true,
+    "development_mode": false
+  },
+  "network": {
+    "http2": true,
+    "http3": true,
+    "ipv6": true,
+    "websockets": true,
+    "pseudo_ipv4": "add_header"
+  }
+}

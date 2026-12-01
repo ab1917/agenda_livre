@@ -1,0 +1,11 @@
+{
+  "professional_id": "87aebc36-62b9-4481-bb3b-4b997b8149b2",
+  "instance_id": "prof_7498c2be_af39_4e8b_b087_2a08a15cbb47",
+  "is_active": true,
+  "confirmation_enabled": true,
+  "reminder_enabled": true,
+  "confirmation_delay_minutes": 5,
+  "reminder_delay_hours": 24,
+  "confirmation_template": "Olá! Sua consulta foi agendada para {date} às {time}. Confirme respondendo SIM.",
+  "reminder_template": "Lembrete: Você tem consulta amanhã às {time}. Local: {address}"
+}

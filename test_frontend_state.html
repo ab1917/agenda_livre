@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Estado Frontend - Lembretes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .toggle {
+            background-color: #28a745;
+        }
+        .toggle.inactive {
+            background-color: #dc3545;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Teste Estado Frontend - Lembretes</h1>
+        <p>Profissional ID: <strong>87aebc36-62b9-4481-bb3b-4b997b8149b2</strong></p>
+        
+        <div id="status" class="status info">
+            Carregando configurações...
+        </div>
+        
+        <div id="controls">
+            <button id="loadBtn" onclick="loadSettings()">🔄 Recarregar</button>
+            <button id="toggleBtn" onclick="toggleReminders()" class="toggle">🔄 Toggle</button>
+            <button id="activateBtn" onclick="activateReminders()">✅ Ativar</button>
+            <button id="deactivateBtn" onclick="deactivateReminders()">❌ Desativar</button>
+        </div>
+        
+        <h3>📊 Estado Atual:</h3>
+        <pre id="currentState">Carregando...</pre>
+        
+        <h3>📝 Log de Operações:</h3>
+        <div id="log"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Configuração do Supabase
+        const supabaseUrl = 'https://oujlbmfqsgwsxddgualz.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91amxibWZxc2d3c3hkZGd1YWx6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTEwNzUyNzMsImV4cCI6MjA2NjY1MTI3M30.4JZeJ0k2BhxCZhvzD3KU2jnR8b51KiYEdZHRWE10t18';
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+        
+        const PROFESSIONAL_ID = '87aebc36-62b9-4481-bb3b-4b997b8149b2';
+        let currentSettings = null;
+        
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = `status ${type}`;
+            logEntry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            logDiv.appendChild(logEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function updateStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+        }
+        
+        function updateCurrentState() {
+            const stateDiv = document.getElementById('currentState');
+            if (currentSettings) {
+                stateDiv.textContent = JSON.stringify({
+                    id: currentSettings.id,
+                    isActive: currentSettings.is_active,
+                    updatedAt: currentSettings.updated_at,
+                    reminderTimes: currentSettings.reminder_times,
+                    channels: currentSettings.notification_channels
+                }, null, 2);
+                
+                // Atualizar botão toggle
+                const toggleBtn = document.getElementById('toggleBtn');
+                if (currentSettings.is_active) {
+                    toggleBtn.textContent = '❌ Desativar';
+                    toggleBtn.className = 'toggle';
+                } else {
+                    toggleBtn.textContent = '✅ Ativar';
+                    toggleBtn.className = 'toggle inactive';
+                }
+            } else {
+                stateDiv.textContent = 'Nenhuma configuração carregada';
+            }
+        }
+        
+        async function loadSettings() {
+            try {
+                updateStatus('Carregando configurações...', 'info');
+                log('🔄 Carregando configurações...');
+                
+                const { data, error } = await supabase
+                    .from('reminder_settings')
+                    .select('*')
+                    .eq('professional_id', PROFESSIONAL_ID)
+                    .single();
+                
+                if (error) {
+                    if (error.code === 'PGRST116') {
+                        updateStatus('Nenhuma configuração encontrada', 'error');
+                        log('❌ Nenhuma configuração encontrada', 'error');
+                        currentSettings = null;
+                    } else {
+                        throw error;
+                    }
+                } else {
+                    currentSettings = data;
+                    updateStatus(`Configurações carregadas - Ativo: ${data.is_active}`, 'success');
+                    log(`✅ Configurações carregadas - Ativo: ${data.is_active}`, 'success');
+                }
+                
+                updateCurrentState();
+            } catch (error) {
+                updateStatus(`Erro: ${error.message}`, 'error');
+                log(`❌ Erro: ${error.message}`, 'error');
+            }
+        }
+        
+        async function toggleReminders() {
+            if (!currentSettings) {
+                log('❌ Nenhuma configuração carregada', 'error');
+                return;
+            }
+            
+            const newState = !currentSettings.is_active;
+            
+            try {
+                updateStatus(`${newState ? 'Ativando' : 'Desativando'} lembretes...`, 'info');
+                log(`🔄 ${newState ? 'Ativando' : 'Desativando'} lembretes...`);
+                
+                const { data, error } = await supabase
+                    .from('reminder_settings')
+                    .upsert({
+                        professional_id: PROFESSIONAL_ID,
+                        is_active: newState,
+                        updated_at: new Date().toISOString()
+                    }, {
+                        onConflict: 'professional_id',
+                        ignoreDuplicates: false
+                    })
+                    .select()
+                    .single();
+                
+                if (error) throw error;
+                
+                currentSettings = data;
+                updateStatus(`Lembretes ${newState ? 'ativados' : 'desativados'}`, 'success');
+                log(`✅ Lembretes ${newState ? 'ativados' : 'desativados'}`, 'success');
+                updateCurrentState();
+                
+                // Verificar persistência após 1 segundo
+                setTimeout(async () => {
+                    log('🔍 Verificando persistência...');
+                    await loadSettings();
+                }, 1000);
+                
+            } catch (error) {
+                updateStatus(`Erro: ${error.message}`, 'error');
+                log(`❌ Erro: ${error.message}`, 'error');
+            }
+        }
+        
+        async function activateReminders() {
+            try {
+                updateStatus('Ativando lembretes...', 'info');
+                log('🔄 Ativando lembretes...');
+                
+                const { data, error } = await supabase
+                    .from('reminder_settings')
+                    .upsert({
+                        professional_id: PROFESSIONAL_ID,
+                        is_active: true,
+                        updated_at: new Date().toISOString()
+                    }, {
+                        onConflict: 'professional_id',
+                        ignoreDuplicates: false
+                    })
+                    .select()
+                    .single();
+                
+                if (error) throw error;
+                
+                currentSettings = data;
+                updateStatus('Lembretes ativados', 'success');
+                log('✅ Lembretes ativados', 'success');
+                updateCurrentState();
+                
+            } catch (error) {
+                updateStatus(`Erro: ${error.message}`, 'error');
+                log(`❌ Erro: ${error.message}`, 'error');
+            }
+        }
+        
+        async function deactivateReminders() {
+            try {
+                updateStatus('Desativando lembretes...', 'info');
+                log('🔄 Desativando lembretes...');
+                
+                const { data, error } = await supabase
+                    .from('reminder_settings')
+                    .upsert({
+                        professional_id: PROFESSIONAL_ID,
+                        is_active: false,
+                        updated_at: new Date().toISOString()
+                    }, {
+                        onConflict: 'professional_id',
+                        ignoreDuplicates: false
+                    })
+                    .select()
+                    .single();
+                
+                if (error) throw error;
+                
+                currentSettings = data;
+                updateStatus('Lembretes desativados', 'success');
+                log('✅ Lembretes desativados', 'success');
+                updateCurrentState();
+                
+            } catch (error) {
+                updateStatus(`Erro: ${error.message}`, 'error');
+                log(`❌ Erro: ${error.message}`, 'error');
+            }
+        }
+        
+        // Carregar configurações ao inicializar
+        window.addEventListener('load', () => {
+            loadSettings();
+        });
+    </script>
+</body>
+</html>

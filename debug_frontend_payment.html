@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Frontend Payment</title>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <h1>Debug Frontend Payment Settings</h1>
+    <div id="results"></div>
+    
+    <script>
+        const SUPABASE_URL = 'https://oujlbmfqsgwsxddgualz.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91amxibWZxc2d3c3hkZGd1YWx6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTEwNzUyNzMsImV4cCI6MjA2NjY1MTI3M30.4JZeJ0k2BhxCZhvzD3KU2jnR8b51KiYEdZHRWE10t18';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        async function testPaymentSettings() {
+            const resultsDiv = document.getElementById('results');
+            const professionalId = '87aebc36-62b9-4481-bb3b-4b997b8149b2';
+            
+            try {
+                resultsDiv.innerHTML += '<h2>🧪 Testando configurações de pagamento no frontend...</h2>';
+                
+                // Teste 1: Buscar configurações ativas
+                resultsDiv.innerHTML += '<h3>1. Buscando configurações ativas:</h3>';
+                const { data: activeSettings, error: activeError } = await supabase
+                    .from('payment_settings')
+                    .select('*')
+                    .eq('professional_id', professionalId)
+                    .eq('is_active', true);
+                
+                if (activeError) {
+                    resultsDiv.innerHTML += `<p style="color: red;">❌ Erro: ${JSON.stringify(activeError)}</p>`;
+                } else {
+                    resultsDiv.innerHTML += `<p style="color: green;">✅ Configurações encontradas: ${activeSettings.length}</p>`;
+                    activeSettings.forEach(setting => {
+                        resultsDiv.innerHTML += `<p>  - ${setting.provider}: PIX=${setting.accepts_pix}, Cartão=${setting.accepts_credit_card}</p>`;
+                    });
+                }
+                
+                // Teste 2: Simular lógica do hook
+                resultsDiv.innerHTML += '<h3>2. Simulando lógica do usePublicPaymentSettings:</h3>';
+                const settings = activeSettings || [];
+                
+                const getProviderSettings = (provider) => {
+                    return settings.find(setting => 
+                        (setting.provider === provider || 
+                         (provider === 'pagseguro' && setting.provider === 'pagbank') ||
+                         (provider === 'pagbank' && setting.provider === 'pagseguro')) && 
+                        setting.is_active
+                    ) || null;
+                };
+                
+                const pagBankSettings = getProviderSettings('pagbank') || getProviderSettings('pagseguro');
+                const isPixAvailable = pagBankSettings?.accepts_pix || false;
+                const isPagBankAvailable = pagBankSettings?.accepts_credit_card || false;
+                
+                resultsDiv.innerHTML += `<p><strong>📊 Resultado final:</strong></p>`;
+                resultsDiv.innerHTML += `<p>  - PagBank Settings: ${pagBankSettings ? 'Encontrado' : 'Não encontrado'}</p>`;
+                resultsDiv.innerHTML += `<p>  - PIX Disponível: ${isPixAvailable}</p>`;
+                resultsDiv.innerHTML += `<p>  - Cartão Disponível: ${isPagBankAvailable}</p>`;
+                
+                if (pagBankSettings) {
+                    resultsDiv.innerHTML += '<h4>🔧 Detalhes da configuração:</h4>';
+                    resultsDiv.innerHTML += `<p>  - Provider: ${pagBankSettings.provider}</p>`;
+                    resultsDiv.innerHTML += `<p>  - Aceita PIX: ${pagBankSettings.accepts_pix}</p>`;
+                    resultsDiv.innerHTML += `<p>  - Aceita Cartão: ${pagBankSettings.accepts_credit_card}</p>`;
+                    resultsDiv.innerHTML += `<p>  - Ativo: ${pagBankSettings.is_active}</p>`;
+                }
+                
+                // Teste 3: Verificar se há problema de CORS ou RLS
+                resultsDiv.innerHTML += '<h3>3. Testando acesso direto à tabela:</h3>';
+                const { data: directAccess, error: directError } = await supabase
+                    .from('payment_settings')
+                    .select('*')
+                    .limit(1);
+                
+                if (directError) {
+                    resultsDiv.innerHTML += `<p style="color: red;">❌ Erro de acesso direto: ${JSON.stringify(directError)}</p>`;
+                } else {
+                    resultsDiv.innerHTML += `<p style="color: green;">✅ Acesso direto funcionando: ${directAccess.length} registros</p>`;
+                }
+                
+            } catch (error) {
+                resultsDiv.innerHTML += `<p style="color: red;">💥 Erro geral: ${error.message}</p>`;
+            }
+        }
+        
+        // Executar teste quando a página carregar
+        window.addEventListener('load', testPaymentSettings);
+    </script>
+</body>
+</html>

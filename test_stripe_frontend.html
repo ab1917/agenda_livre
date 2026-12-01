@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Stripe Frontend</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #results {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Teste do Stripe Frontend</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Informações do Teste</h3>
+        <p>Este teste verifica se o Stripe está sendo carregado corretamente no frontend.</p>
+        <p><strong>Chave Pública:</strong> <span id="publicKey">Carregando...</span></p>
+        <p><strong>Status do Stripe:</strong> <span id="stripeStatus">Verificando...</span></p>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Testes Disponíveis</h3>
+        <button onclick="testStripeLoad()">Testar Carregamento do Stripe</button>
+        <button onclick="testPublicKey()">Verificar Chave Pública</button>
+        <button onclick="testStripeInstance()">Testar Instância do Stripe</button>
+        <button onclick="clearResults()">Limpar Resultados</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        // Configuração da chave pública (mesma do .env)
+        const STRIPE_PUBLISHABLE_KEY = 'pk_test_51RfVlVE6J8OSZPHgc3uuKAz87tSzAbYT28P1ukADwwTreWVe1lyTiqBndza6ShoG7tichaFJfF4JBmVaqLfCtVnF00XqvgSfbS';
+        
+        let stripe = null;
+        
+        // Atualizar informações na página
+        document.getElementById('publicKey').textContent = STRIPE_PUBLISHABLE_KEY || 'Não configurada';
+        
+        function addResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-section ${type}`;
+            div.innerHTML = `<p><strong>${new Date().toLocaleTimeString()}</strong>: ${message}</p>`;
+            results.appendChild(div);
+            results.scrollTop = results.scrollHeight;
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        async function testStripeLoad() {
+            addResult('🔄 Testando carregamento do Stripe.js...', 'info');
+            
+            try {
+                if (typeof Stripe === 'undefined') {
+                    throw new Error('Stripe.js não foi carregado');
+                }
+                
+                addResult('✅ Stripe.js carregado com sucesso', 'success');
+                document.getElementById('stripeStatus').textContent = 'Carregado';
+                return true;
+            } catch (error) {
+                addResult(`❌ Erro ao carregar Stripe.js: ${error.message}`, 'error');
+                document.getElementById('stripeStatus').textContent = 'Erro';
+                return false;
+            }
+        }
+        
+        function testPublicKey() {
+            addResult('🔄 Verificando chave pública...', 'info');
+            
+            if (!STRIPE_PUBLISHABLE_KEY) {
+                addResult('❌ Chave pública não configurada', 'error');
+                return false;
+            }
+            
+            if (!STRIPE_PUBLISHABLE_KEY.startsWith('pk_')) {
+                addResult(`❌ Formato de chave inválido: ${STRIPE_PUBLISHABLE_KEY}`, 'error');
+                return false;
+            }
+            
+            const isTestKey = STRIPE_PUBLISHABLE_KEY.startsWith('pk_test_');
+            addResult(`✅ Chave pública válida (${isTestKey ? 'TESTE' : 'PRODUÇÃO'})`, 'success');
+            return true;
+        }
+        
+        async function testStripeInstance() {
+            addResult('🔄 Testando criação da instância do Stripe...', 'info');
+            
+            try {
+                if (!await testStripeLoad()) {
+                    throw new Error('Stripe.js não está disponível');
+                }
+                
+                if (!testPublicKey()) {
+                    throw new Error('Chave pública inválida');
+                }
+                
+                addResult('🔄 Criando instância do Stripe...', 'info');
+                stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
+                
+                if (!stripe) {
+                    throw new Error('Falha ao criar instância do Stripe');
+                }
+                
+                addResult('✅ Instância do Stripe criada com sucesso', 'success');
+                addResult('✅ Stripe está funcionando corretamente!', 'success');
+                return true;
+            } catch (error) {
+                addResult(`❌ Erro ao criar instância do Stripe: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        // Executar teste inicial
+        window.addEventListener('load', async () => {
+            await new Promise(resolve => setTimeout(resolve, 1000)); // Aguardar carregamento
+            addResult('🚀 Iniciando testes automáticos...', 'info');
+            await testStripeLoad();
+            testPublicKey();
+        });
+    </script>
+</body>
+</html>

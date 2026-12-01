@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "Implementar debounce nos hooks que fazem requisições",
+    "Usar React.memo() em componentes que re-renderizam frequentemente",
+    "Implementar cache mais agressivo no hook unificado",
+    "Evitar useEffect sem dependências adequadas",
+    "Usar singleton para cliente Supabase"
+  ],
+  "fixes": [
+    "Service Worker corrigido para não interceptar Supabase",
+    "Identificados hooks que podem causar loops",
+    "Componentes complexos identificados para otimização"
+  ]
+}

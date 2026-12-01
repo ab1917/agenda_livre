@@ -1,0 +1,440 @@
+/* Correções específicas para iOS Safari */
+
+/* Prevenir zoom automático em inputs no iOS */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="url"],
+input[type="search"],
+input[type="number"],
+textarea,
+select {
+  font-size: 16px !important;
+  -webkit-appearance: none;
+  border-radius: 0;
+}
+
+/* Corrigir problemas de viewport no iOS */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  height: 100%;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+/* Corrigir problemas de scroll no iOS */
+.scroll-container {
+  -webkit-overflow-scrolling: touch;
+  overflow-y: auto;
+}
+
+/* Prevenir bounce scroll no iOS */
+body {
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Corrigir problemas de touch no iOS */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+button,
+a,
+[role="button"] {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+/* Corrigir problemas de flexbox no iOS Safari */
+.flex {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+}
+
+.flex-col {
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.flex-row {
+  -webkit-box-orient: horizontal;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+}
+
+.items-center {
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.justify-center {
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+/* Corrigir problemas de transform no iOS */
+.transform {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+/* Corrigir problemas de position fixed no iOS */
+.fixed {
+  position: -webkit-sticky;
+  position: fixed;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+/* Corrigir problemas de backdrop-filter no iOS */
+.backdrop-blur {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Corrigir problemas de animações no iOS */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    -webkit-transform: translateY(20px);
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    -webkit-transform: translateY(0);
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  -webkit-animation: fadeIn 0.3s ease-out;
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Corrigir problemas de modal no iOS */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  -webkit-overflow-scrolling: touch;
+  overflow-y: auto;
+}
+
+/* Corrigir problemas de input focus no iOS */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  -webkit-appearance: none;
+  zoom: 1;
+}
+
+/* Prevenir problemas de memory leak no iOS */
+.lazy-image {
+  will-change: auto;
+}
+
+/* Corrigir problemas de CSS Grid no iOS Safari */
+.grid {
+  display: -ms-grid;
+  display: grid;
+}
+
+/* Corrigir problemas de sticky no iOS */
+.sticky {
+  position: -webkit-sticky;
+  position: sticky;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+/* Corrigir problemas de safe area no iOS */
+@supports (padding: max(0px)) {
+  .safe-area-top {
+    padding-top: max(1rem, env(safe-area-inset-top));
+  }
+  
+  .safe-area-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  
+  .safe-area-left {
+    padding-left: max(1rem, env(safe-area-inset-left));
+  }
+  
+  .safe-area-right {
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+}
+
+/* Corrigir problemas de performance no iOS */
+.gpu-accelerated {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-perspective: 1000;
+  perspective: 1000;
+}
+
+/* Corrigir problemas de scroll momentum no iOS */
+.momentum-scroll {
+  -webkit-overflow-scrolling: touch;
+  overflow-scrolling: touch;
+}
+
+/* Corrigir problemas de date input no iOS */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  font-size: 16px;
+}
+
+/* Correções específicas para teclado virtual iOS */
+@supports (-webkit-touch-callout: none) {
+  /* Detectar iOS Safari */
+  
+  /* Variável CSS para altura do teclado */
+  :root {
+    --keyboard-height: 0px;
+    --ios-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  
+  /* Prevenir espaço desnecessário ANTES do teclado aparecer */
+  html, body {
+    height: 100% !important;
+    min-height: 100% !important;
+    overflow-x: hidden;
+  }
+  
+  /* Container principal sem padding extra inicialmente */
+  .ios-container-fix {
+    min-height: 100vh !important;
+    height: auto !important;
+    padding-bottom: var(--ios-safe-area-bottom) !important;
+  }
+  
+  /* Aplicar correções APENAS quando teclado está realmente aberto */
+  .ios-keyboard-fix {
+    padding-bottom: calc(var(--keyboard-height, 0px) + 20px) !important;
+    transition: padding-bottom 0.2s ease;
+    min-height: calc(100vh - var(--keyboard-height, 0px)) !important;
+  }
+  
+  /* Ajustar viewport APENAS quando teclado está realmente aberto */
+  .ios-keyboard-open {
+    height: calc(100vh - var(--keyboard-height, 0px)) !important;
+    min-height: calc(100vh - var(--keyboard-height, 0px)) !important;
+  }
+  
+  /* Prevenir espaços desnecessários em telas grandes (iPhone 15 Pro Max) */
+  @media screen and (min-height: 800px) {
+    /* Reset inicial para telas grandes */
+    html:not(.ios-keyboard-open), 
+    body:not(.ios-keyboard-open) {
+      height: 100% !important;
+      min-height: 100% !important;
+      padding-bottom: 0 !important;
+      margin-bottom: 0 !important;
+    }
+    
+    /* Container principal sem espaço extra */
+    .ios-container-fix:not(.ios-keyboard-fix) {
+      padding-bottom: var(--ios-safe-area-bottom) !important;
+      margin-bottom: 0 !important;
+    }
+  }
+  
+  /* Correções para modais e dialogs - apenas quando teclado está aberto */
+  .ios-keyboard-open .ios-modal-keyboard-fix {
+    max-height: calc(100vh - var(--keyboard-height, 0px) - 60px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    transform: translateZ(0);
+    will-change: transform;
+    padding-bottom: var(--keyboard-height, 0px);
+    height: calc(100vh - var(--keyboard-height, 0px));
+    min-height: calc(100vh - var(--keyboard-height, 0px));
+  }
+  
+  /* Estado padrão dos modais - sem ajustes de teclado */
+  .ios-modal-keyboard-fix:not(.ios-keyboard-open) {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+  }
+   
+   /* Ajustes específicos para cards de formulário em modais - apenas quando teclado está aberto */
+   .ios-keyboard-open .ios-form-card {
+     margin-bottom: calc(var(--keyboard-height, 0px) + 40px);
+     padding-bottom: env(safe-area-inset-bottom);
+     transition: margin-bottom 0.3s ease;
+     transform: translateZ(0);
+   }
+   
+   /* Estado padrão dos cards de formulário - sem ajustes de teclado */
+   .ios-form-card:not(.ios-keyboard-open) {
+     padding-bottom: 0 !important;
+     margin-bottom: 0 !important;
+     transition: none;
+   }
+  
+  /* Scroll automático para input focado */
+  .ios-input-focused {
+    scroll-margin-bottom: calc(var(--keyboard-height, 0px) + 60px);
+    transform: translateZ(0);
+  }
+  
+  /* Ajustar posição de elementos fixos */
+  .ios-fixed-bottom {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--keyboard-height, 0px)) !important;
+    transition: bottom 0.3s ease;
+    transform: translateZ(0);
+  }
+  
+  /* Prevenir zoom em inputs pequenos */
+  input, textarea, select {
+    font-size: 16px !important;
+    transform-origin: left top;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  
+  /* Correções para viewport meta */
+  html.ios-keyboard-open {
+    height: calc(var(--vh, 1vh) * 100 - var(--keyboard-height, 0px));
+    overflow: hidden;
+  }
+  
+  body.ios-keyboard-open {
+    height: calc(var(--vh, 1vh) * 100 - var(--keyboard-height, 0px));
+    overflow: hidden;
+    position: relative;
+  }
+  
+  /* Scroll suave para elementos focados */
+  .ios-scroll-to-input {
+    scroll-behavior: smooth;
+    scroll-padding-bottom: calc(var(--keyboard-height, 0px) + 80px);
+  }
+  
+  /* Correções específicas para sheets e popups */
+  .sheet-content.ios-form-card,
+  [data-sheet-content].ios-form-card {
+    max-height: calc(100vh - var(--keyboard-height, 0px) - 100px) !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Correções para containers de formulário */
+  .form-container.ios-form-card {
+    padding-bottom: calc(var(--keyboard-height, 0px) + 60px) !important;
+  }
+  
+  /* Correções para elementos com position sticky */
+  .sticky.ios-keyboard-open {
+    position: relative !important;
+  }
+  
+  /* Otimizações de performance durante teclado aberto */
+  .ios-keyboard-open * {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+  
+  /* Correções para inputs dentro de modais */
+  .ios-modal-keyboard-fix input,
+  .ios-modal-keyboard-fix textarea,
+  .ios-modal-keyboard-fix select {
+    margin-bottom: 20px;
+  }
+  
+  /* Correções para botões fixos na parte inferior */
+  .ios-keyboard-open .fixed.bottom-0,
+  .ios-keyboard-open [style*="bottom: 0"] {
+    bottom: calc(var(--keyboard-height, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Corrigir problemas de select no iOS */
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23666" d="M2 0L0 2h4zm0 5L0 3h4z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 0.7em top 50%;
+  background-size: 0.65em auto;
+  padding-right: 2em;
+}
+
+/* Corrigir problemas de loading spinner no iOS */
+.loading-spinner {
+  -webkit-animation: spin 1s linear infinite;
+  animation: spin 1s linear infinite;
+}
+
+@-webkit-keyframes spin {
+  from {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  to {
+    -webkit-transform: rotate(360deg);
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin {
+  from {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  to {
+    -webkit-transform: rotate(360deg);
+    transform: rotate(360deg);
+  }
+}
+
+/* Corrigir problemas de memory no iOS */
+.will-change-auto {
+  will-change: auto;
+}
+
+.will-change-transform {
+  will-change: transform;
+}
+
+.will-change-opacity {
+  will-change: opacity;
+}
+
+/* Reset will-change após animação */
+.animation-finished {
+  will-change: auto;
+}

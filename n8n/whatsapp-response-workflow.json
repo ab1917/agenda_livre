@@ -1,0 +1,431 @@
+{
+  "name": "WhatsApp - Processamento de Respostas",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp/message-received",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "webhook-message-received",
+      "name": "Webhook Mensagem Recebida",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "whatsapp-message-received",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "webhook-auth",
+          "name": "Webhook Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log da mensagem recebida\nconsole.log('📱 Mensagem WhatsApp recebida:', JSON.stringify($json, null, 2));\n\n// Extrair dados da mensagem\nconst data = $json.data;\nconst message = data.message;\n\n// Verificar se é uma mensagem de texto\nif (!message || !message.conversation) {\n  console.log('❌ Não é uma mensagem de texto válida');\n  return [];\n}\n\n// Extrair número do remetente\nconst fromNumber = message.key.remoteJid.replace('@s.whatsapp.net', '');\nconst messageText = message.conversation.toLowerCase().trim();\nconst instanceName = $json.instanceName;\n\nconsole.log('📞 Número:', fromNumber);\nconsole.log('💬 Mensagem:', messageText);\nconsole.log('🏢 Instância:', instanceName);\n\nreturn [{\n  json: {\n    fromNumber: fromNumber,\n    messageText: messageText,\n    instanceName: instanceName,\n    originalMessage: message\n  }\n}];"
+      },
+      "id": "extract-message-data",
+      "name": "Extrair Dados da Mensagem",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "whatsapp_connection",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "instance_name",
+              "keyValue": "={{ $json.instanceName }}"
+            }
+          ]
+        }
+      },
+      "id": "get-connection-by-instance",
+      "name": "Buscar Conexão por Instância",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "client_phone",
+              "keyValue": "={{ $json.fromNumber }}"
+            },
+            {
+              "keyName": "professional_id",
+              "keyValue": "={{ $('Buscar Conexão por Instância').first().json.professional_id }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "scheduled"
+            }
+          ]
+        },
+        "options": {
+          "sort": {
+            "fields": [
+              {
+                "field": "date",
+                "direction": "asc"
+              }
+            ]
+          }
+        }
+      },
+      "id": "find-pending-appointments",
+      "name": "Buscar Agendamentos Pendentes",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [900, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Processar resposta do cliente\nconst messageText = $('Extrair Dados da Mensagem').item.json.messageText;\nconst appointments = $json;\nconst fromNumber = $('Extrair Dados da Mensagem').item.json.fromNumber;\n\n// Verificar se há agendamentos pendentes\nif (!appointments || appointments.length === 0) {\n  console.log('❌ Nenhum agendamento pendente encontrado para este número');\n  return [{\n    json: {\n      action: 'no_appointment',\n      message: 'Não encontramos agendamentos pendentes para este número.',\n      fromNumber: fromNumber\n    }\n  }];\n}\n\n// Pegar o próximo agendamento\nconst appointment = appointments[0];\n\n// Identificar tipo de resposta\nlet action = 'unknown';\nlet responseMessage = '';\n\n// Respostas de confirmação\nconst confirmationWords = ['sim', 'confirmo', 'confirmado', 'ok', 'confirmar', 'yes', 's'];\nconst cancellationWords = ['não', 'nao', 'cancelar', 'cancelo', 'desmarcar', 'no', 'n'];\n\nif (confirmationWords.some(word => messageText.includes(word))) {\n  action = 'confirm';\n  responseMessage = `✅ Agendamento confirmado! Aguardamos você no dia ${new Date(appointment.date).toLocaleDateString('pt-BR')} às ${appointment.time}.`;\n} else if (cancellationWords.some(word => messageText.includes(word))) {\n  action = 'cancel';\n  responseMessage = `❌ Agendamento cancelado conforme solicitado. Se precisar reagendar, entre em contato conosco.`;\n} else {\n  action = 'unclear';\n  responseMessage = `🤔 Não entendi sua resposta. Para confirmar seu agendamento, responda SIM. Para cancelar, responda NÃO.`;\n}\n\nreturn [{\n  json: {\n    action: action,\n    appointment_id: appointment.id,\n    professional_id: appointment.professional_id,\n    responseMessage: responseMessage,\n    fromNumber: fromNumber,\n    originalText: messageText,\n    appointment: appointment\n  }\n}];"
+      },
+      "id": "process-client-response",
+      "name": "Processar Resposta do Cliente",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "value1": "={{ $json.action }}",
+              "operation": "equal",
+              "value2": "confirm"
+            },
+            {
+              "value1": "={{ $json.action }}",
+              "operation": "equal",
+              "value2": "cancel"
+            },
+            {
+              "value1": "={{ $json.action }}",
+              "operation": "equal",
+              "value2": "unclear"
+            },
+            {
+              "value1": "={{ $json.action }}",
+              "operation": "equal",
+              "value2": "no_appointment"
+            }
+          ]
+        }
+      },
+      "id": "switch-response-action",
+      "name": "Switch Ação da Resposta",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "equals",
+              "keyValue": "={{ $json.appointment_id }}"
+            }
+          ]
+        },
+        "updateFields": {
+          "client_confirmed": true,
+          "status": "confirmed",
+          "updated_at": "={{ new Date().toISOString() }}"
+        }
+      },
+      "id": "confirm-appointment",
+      "name": "Confirmar Agendamento",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1560, 180],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "equals",
+              "keyValue": "={{ $json.appointment_id }}"
+            }
+          ]
+        },
+        "updateFields": {
+          "status": "cancelled",
+          "cancelled_by": "client",
+          "cancelled_at": "={{ new Date().toISOString() }}",
+          "updated_at": "={{ new Date().toISOString() }}"
+        }
+      },
+      "id": "cancel-appointment",
+      "name": "Cancelar Agendamento",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1560, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Buscar Conexão por Instância').item.json.evolution_api_url }}/message/sendText/{{ $('Extrair Dados da Mensagem').item.json.instanceName }}",
+        "authentication": "headerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Buscar Conexão por Instância').item.json.evolution_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.fromNumber }}\",\n  \"textMessage\": {\n    \"text\": \"{{ $json.responseMessage }}\"\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "send-response-message",
+      "name": "Enviar Mensagem de Resposta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1780, 300]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableId": "whatsapp_interactions",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "professional_id",
+              "fieldValue": "={{ $json.professional_id || $('Buscar Conexão por Instância').item.json.professional_id }}"
+            },
+            {
+              "fieldId": "appointment_id",
+              "fieldValue": "={{ $json.appointment_id || null }}"
+            },
+            {
+              "fieldId": "phone_number",
+              "fieldValue": "={{ $json.fromNumber }}"
+            },
+            {
+              "fieldId": "message_type",
+              "fieldValue": "incoming"
+            },
+            {
+              "fieldId": "message_content",
+              "fieldValue": "={{ $json.originalText || $('Extrair Dados da Mensagem').item.json.messageText }}"
+            },
+            {
+              "fieldId": "response_action",
+              "fieldValue": "={{ $json.action }}"
+            },
+            {
+              "fieldId": "created_at",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            }
+          ]
+        }
+      },
+      "id": "log-whatsapp-interaction",
+      "name": "Registrar Interação WhatsApp",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2000, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-main",
+          "name": "Supabase Main"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Mensagem Recebida": {
+      "main": [
+        [
+          {
+            "node": "Extrair Dados da Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair Dados da Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Buscar Conexão por Instância",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Conexão por Instância": {
+      "main": [
+        [
+          {
+            "node": "Buscar Agendamentos Pendentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Agendamentos Pendentes": {
+      "main": [
+        [
+          {
+            "node": "Processar Resposta do Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Resposta do Cliente": {
+      "main": [
+        [
+          {
+            "node": "Switch Ação da Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Ação da Resposta": {
+      "main": [
+        [
+          {
+            "node": "Confirmar Agendamento",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enviar Mensagem de Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cancelar Agendamento",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enviar Mensagem de Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Mensagem de Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Mensagem de Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar Agendamento": {
+      "main": [
+        [
+          {
+            "node": "Registrar Interação WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelar Agendamento": {
+      "main": [
+        [
+          {
+            "node": "Registrar Interação WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Mensagem de Resposta": {
+      "main": [
+        [
+          {
+            "node": "Registrar Interação WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "America/Sao_Paulo"
+  },
+  "versionId": "1"
+}

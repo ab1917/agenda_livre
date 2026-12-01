@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 Correção Emergencial - Você Agenda</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f8f9fa;
+            line-height: 1.6;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #dc3545;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .alert {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 5px;
+            min-width: 200px;
+        }
+        button:hover {
+            background: #c82333;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        #log {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            margin-top: 20px;
+        }
+        .step {
+            background: #e9ecef;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        .step h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚨 Correção Emergencial do Service Worker</h1>
+        
+        <div class="alert alert-danger">
+            <strong>⚠️ PROBLEMA DETECTADO:</strong><br>
+            O Service Worker está interceptando requisições do Supabase, causando erros CORS e múltiplos carregamentos.
+        </div>
+        
+        <div class="alert alert-warning">
+            <strong>🔧 SOLUÇÃO:</strong><br>
+            Esta página irá desregistrar completamente todos os service workers e limpar todo o cache.
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <button onclick="emergencyFix()" id="fixBtn">
+                🚨 CORREÇÃO EMERGENCIAL
+            </button>
+            <br><br>
+            <button onclick="testApp()" class="btn-success" id="testBtn" style="display: none;">
+                ✅ TESTAR APLICAÇÃO
+            </button>
+        </div>
+        
+        <div class="step">
+            <h3>📋 O que esta correção fará:</h3>
+            <ul>
+                <li>🗑️ Desregistrar TODOS os service workers</li>
+                <li>🧹 Limpar TODOS os caches</li>
+                <li>🔄 Limpar localStorage e sessionStorage</li>
+                <li>🚫 Desabilitar interceptação de requisições</li>
+                <li>✅ Permitir que Supabase funcione normalmente</li>
+            </ul>
+        </div>
+        
+        <div class="step">
+            <h3>🎯 Resultado esperado:</h3>
+            <ul>
+                <li>✅ Dashboard carrega apenas 1 vez</li>
+                <li>✅ Sem erros CORS</li>
+                <li>✅ Sem "Multiple GoTrueClient instances"</li>
+                <li>✅ Requisições Supabase funcionando</li>
+                <li>✅ Navegação fluida</li>
+            </ul>
+        </div>
+        
+        <div id="status"></div>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        function setStatus(message, type = 'success') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `alert alert-${type}`;
+            statusDiv.innerHTML = message;
+        }
+        
+        async function emergencyFix() {
+            const fixBtn = document.getElementById('fixBtn');
+            const testBtn = document.getElementById('testBtn');
+            
+            fixBtn.disabled = true;
+            fixBtn.textContent = '🔄 EXECUTANDO...';
+            
+            log('🚨 INICIANDO CORREÇÃO EMERGENCIAL...');
+            setStatus('🔄 Executando correção emergencial...', 'warning');
+            
+            try {
+                // 1. Desregistrar TODOS os service workers
+                log('\n📋 PASSO 1: Desregistrando service workers...');
+                
+                if ('serviceWorker' in navigator) {
+                    const registrations = await navigator.serviceWorker.getRegistrations();
+                    log(`🔍 Encontrados ${registrations.length} service workers`);
+                    
+                    for (const registration of registrations) {
+                        log(`🗑️ Desregistrando: ${registration.scope}`);
+                        const success = await registration.unregister();
+                        if (success) {
+                            log('✅ Service worker desregistrado com sucesso');
+                        } else {
+                            log('❌ Falha ao desregistrar service worker');
+                        }
+                    }
+                    
+                    // Aguardar um pouco para garantir que foi desregistrado
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    log('✅ Todos os service workers desregistrados');
+                } else {
+                    log('⚠️ Service Worker API não disponível');
+                }
+                
+                // 2. Limpar TODOS os caches
+                log('\n📋 PASSO 2: Limpando caches...');
+                
+                if ('caches' in window) {
+                    const cacheNames = await caches.keys();
+                    log(`🔍 Encontrados ${cacheNames.length} caches`);
+                    
+                    for (const cacheName of cacheNames) {
+                        log(`🗑️ Removendo cache: ${cacheName}`);
+                        await caches.delete(cacheName);
+                    }
+                    
+                    log('✅ Todos os caches removidos');
+                } else {
+                    log('⚠️ Cache API não disponível');
+                }
+                
+                // 3. Limpar storage
+                log('\n📋 PASSO 3: Limpando storage...');
+                
+                try {
+                    localStorage.clear();
+                    log('✅ localStorage limpo');
+                } catch (error) {
+                    log(`⚠️ Erro ao limpar localStorage: ${error.message}`);
+                }
+                
+                try {
+                    sessionStorage.clear();
+                    log('✅ sessionStorage limpo');
+                } catch (error) {
+                    log(`⚠️ Erro ao limpar sessionStorage: ${error.message}`);
+                }
+                
+                // 4. Verificar se ainda há service workers
+                log('\n📋 PASSO 4: Verificação final...');
+                
+                if ('serviceWorker' in navigator) {
+                    const remainingRegistrations = await navigator.serviceWorker.getRegistrations();
+                    if (remainingRegistrations.length === 0) {
+                        log('✅ Nenhum service worker restante');
+                    } else {
+                        log(`⚠️ Ainda há ${remainingRegistrations.length} service workers`);
+                    }
+                }
+                
+                log('\n🎉 CORREÇÃO EMERGENCIAL CONCLUÍDA!');
+                log('\n📋 Próximos passos:');
+                log('1. Clique em "TESTAR APLICAÇÃO"');
+                log('2. Faça login normalmente');
+                log('3. Verifique se o dashboard carrega apenas 1 vez');
+                log('4. Monitore o console para confirmar que não há mais erros');
+                
+                setStatus('🎉 <strong>CORREÇÃO CONCLUÍDA!</strong><br>Clique em "TESTAR APLICAÇÃO" para verificar se os problemas foram resolvidos.', 'success');
+                
+                fixBtn.style.display = 'none';
+                testBtn.style.display = 'inline-block';
+                
+            } catch (error) {
+                log(`❌ ERRO na correção emergencial: ${error.message}`);
+                setStatus(`❌ <strong>ERRO:</strong> ${error.message}`, 'danger');
+                
+                fixBtn.disabled = false;
+                fixBtn.textContent = '🚨 TENTAR NOVAMENTE';
+            }
+        }
+        
+        function testApp() {
+            log('🔄 Redirecionando para a aplicação...');
+            window.location.href = '/';
+        }
+        
+        // Auto-executar se parâmetro estiver presente
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('auto') === 'true') {
+            log('🤖 Execução automática iniciada...');
+            setTimeout(emergencyFix, 1000);
+        }
+    </script>
+</body>
+</html>

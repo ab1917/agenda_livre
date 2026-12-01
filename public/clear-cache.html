@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpeza de Cache - Você Agenda</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .status {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .danger {
+            background: #dc3545;
+        }
+        .danger:hover {
+            background: #c82333;
+        }
+        #log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Limpeza de Cache - Você Agenda</h1>
+        
+        <div class="warning status">
+            ⚠️ Esta página irá limpar completamente o cache da aplicação e desregistrar service workers problemáticos.
+        </div>
+        
+        <div>
+            <button onclick="clearEverything()">🗑️ Limpar Tudo</button>
+            <button onclick="clearCacheOnly()">📦 Limpar Apenas Cache</button>
+            <button onclick="unregisterSWOnly()" class="danger">⚙️ Desregistrar Service Workers</button>
+            <button onclick="reloadApp()">🔄 Recarregar App</button>
+        </div>
+        
+        <div id="status"></div>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        function setStatus(message, type = 'success') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+        }
+        
+        async function clearCacheOnly() {
+            log('🧹 Iniciando limpeza de cache...');
+            
+            if ('caches' in window) {
+                try {
+                    const cacheNames = await caches.keys();
+                    log(`🔍 Encontrados ${cacheNames.length} caches`);
+                    
+                    for (const cacheName of cacheNames) {
+                        log(`🗑️ Removendo cache: ${cacheName}`);
+                        await caches.delete(cacheName);
+                    }
+                    
+                    log('✅ Todos os caches removidos');
+                    setStatus('✅ Cache limpo com sucesso!', 'success');
+                } catch (error) {
+                    log(`❌ Erro ao limpar cache: ${error.message}`);
+                    setStatus('❌ Erro ao limpar cache', 'error');
+                }
+            } else {
+                log('⚠️ Cache API não disponível');
+                setStatus('⚠️ Cache API não disponível', 'warning');
+            }
+        }
+        
+        async function unregisterSWOnly() {
+            log('⚙️ Desregistrando service workers...');
+            
+            if ('serviceWorker' in navigator) {
+                try {
+                    const registrations = await navigator.serviceWorker.getRegistrations();
+                    log(`🔍 Encontrados ${registrations.length} service workers`);
+                    
+                    for (const registration of registrations) {
+                        log(`🗑️ Desregistrando: ${registration.scope}`);
+                        const success = await registration.unregister();
+                        if (success) {
+                            log('✅ Service worker desregistrado');
+                        } else {
+                            log('❌ Falha ao desregistrar');
+                        }
+                    }
+                    
+                    setStatus('✅ Service workers desregistrados!', 'success');
+                } catch (error) {
+                    log(`❌ Erro ao desregistrar service workers: ${error.message}`);
+                    setStatus('❌ Erro ao desregistrar service workers', 'error');
+                }
+            } else {
+                log('⚠️ Service Worker API não disponível');
+                setStatus('⚠️ Service Worker API não disponível', 'warning');
+            }
+        }
+        
+        async function clearEverything() {
+            log('🚀 Iniciando limpeza completa...');
+            setStatus('🔄 Limpando tudo...', 'warning');
+            
+            await clearCacheOnly();
+            await unregisterSWOnly();
+            
+            // Limpar localStorage
+            try {
+                localStorage.clear();
+                log('✅ localStorage limpo');
+            } catch (error) {
+                log(`⚠️ Erro ao limpar localStorage: ${error.message}`);
+            }
+            
+            // Limpar sessionStorage
+            try {
+                sessionStorage.clear();
+                log('✅ sessionStorage limpo');
+            } catch (error) {
+                log(`⚠️ Erro ao limpar sessionStorage: ${error.message}`);
+            }
+            
+            log('🎉 Limpeza completa finalizada!');
+            setStatus('🎉 Limpeza completa! Recarregue a página.', 'success');
+        }
+        
+        function reloadApp() {
+            log('🔄 Recarregando aplicação...');
+            window.location.href = '/';
+        }
+        
+        // Auto-executar limpeza se parâmetro estiver presente
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('auto') === 'true') {
+            log('🤖 Execução automática iniciada...');
+            clearEverything();
+        }
+    </script>
+</body>
+</html>

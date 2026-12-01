@@ -1,0 +1,278 @@
+{
+  "summary": {
+    "totalTime": 8380,
+    "totalTests": 8,
+    "passedTests": 0,
+    "failedTests": 8,
+    "successRate": 0
+  },
+  "config": {
+    "N8N_WEBHOOK_URL": "https://n8n.yourdomain.com/webhook/whatsapp-multi-client",
+    "N8N_FALLBACK_URL": "https://n8n.yourdomain.com/webhook/whatsapp-fallback",
+    "EVOLUTION_API_URL": "https://evolution.yourdomain.com",
+    "EVOLUTION_API_KEY": "your-evolution-api-key",
+    "SUPABASE_URL": "https://your-project.supabase.co",
+    "SUPABASE_ANON_KEY": "your-supabase-anon-key",
+    "SUPABASE_PROXY_URL": "https://your-project.supabase.co/functions/v1/whatsapp-proxy",
+    "TEST_INSTANCE_NAME": "test_instance_1753884524875",
+    "TEST_PROFESSIONAL_ID": "test-professional-123",
+    "TIMEOUT": 30000,
+    "RETRY_ATTEMPTS": 3,
+    "RETRY_DELAY": 2000
+  },
+  "results": [
+    {
+      "testName": "Webhook Multi-Client",
+      "success": false,
+      "data": {
+        "statusCode": 301,
+        "headers": {
+          "date": "Wed, 30 Jul 2025 14:08:45 GMT",
+          "content-type": "text/html; charset=UTF-8",
+          "content-length": "0",
+          "connection": "keep-alive",
+          "x-sucuri-id": "17006",
+          "x-xss-protection": "1; mode=block",
+          "x-frame-options": "SAMEORIGIN",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "upgrade-insecure-requests;",
+          "expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "pragma": "no-cache",
+          "set-cookie": [
+            "sessions=v9ri6sg79i827pgogssm4b96nfuh2fg9; expires=Wed, 30-Jul-2025 16:08:45 GMT; Max-Age=7200; path=/; domain=.bedpage.com; HttpOnly; SameSite=Lax"
+          ],
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "location": "https://www.bedpage.com/404",
+          "access-control-allow-origin": "https://*.yourdomain.com",
+          "access-control-allow-methods": "GET, POST, OPTIONS, DELETE, PUT",
+          "access-control-allow-headers": "Content-Type, Authorization",
+          "content-encoding": "gzip",
+          "server": "Sucuri/Cloudproxy",
+          "alt-svc": "h3=\":443\"; ma=2592000, h3-29=\":443\"; ma=2592000"
+        },
+        "body": ""
+      },
+      "error": null,
+      "timestamp": "2025-07-30T14:08:45.645Z"
+    },
+    {
+      "testName": "Create Instance Fallback",
+      "success": false,
+      "data": {
+        "statusCode": 301,
+        "headers": {
+          "date": "Wed, 30 Jul 2025 14:08:47 GMT",
+          "content-type": "text/html; charset=UTF-8",
+          "content-length": "0",
+          "connection": "keep-alive",
+          "x-sucuri-id": "17006",
+          "x-xss-protection": "1; mode=block",
+          "x-frame-options": "SAMEORIGIN",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "upgrade-insecure-requests;",
+          "expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "pragma": "no-cache",
+          "set-cookie": [
+            "sessions=kopgq6qnioa5qif832vj5p9h026ev88j; expires=Wed, 30-Jul-2025 16:08:47 GMT; Max-Age=7200; path=/; domain=.bedpage.com; HttpOnly; SameSite=Lax"
+          ],
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "location": "https://www.bedpage.com/404",
+          "access-control-allow-origin": "https://*.yourdomain.com",
+          "access-control-allow-methods": "GET, POST, OPTIONS, DELETE, PUT",
+          "access-control-allow-headers": "Content-Type, Authorization",
+          "content-encoding": "gzip",
+          "server": "Sucuri/Cloudproxy",
+          "alt-svc": "h3=\":443\"; ma=2592000, h3-29=\":443\"; ma=2592000"
+        },
+        "body": ""
+      },
+      "error": null,
+      "timestamp": "2025-07-30T14:08:47.497Z"
+    },
+    {
+      "testName": "QR Code Fallback",
+      "success": false,
+      "data": {
+        "statusCode": 301,
+        "headers": {
+          "date": "Wed, 30 Jul 2025 14:08:48 GMT",
+          "content-type": "text/html; charset=UTF-8",
+          "content-length": "0",
+          "connection": "keep-alive",
+          "x-sucuri-id": "17006",
+          "x-xss-protection": "1; mode=block",
+          "x-frame-options": "SAMEORIGIN",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "upgrade-insecure-requests;",
+          "expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "pragma": "no-cache",
+          "set-cookie": [
+            "sessions=fa2pd50vgt4jetim8sleh1tc92s45mjm; expires=Wed, 30-Jul-2025 16:08:48 GMT; Max-Age=7200; path=/; domain=.bedpage.com; HttpOnly; SameSite=Lax"
+          ],
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "location": "https://www.bedpage.com/404",
+          "access-control-allow-origin": "https://*.yourdomain.com",
+          "access-control-allow-methods": "GET, POST, OPTIONS, DELETE, PUT",
+          "access-control-allow-headers": "Content-Type, Authorization",
+          "content-encoding": "gzip",
+          "server": "Sucuri/Cloudproxy",
+          "alt-svc": "h3=\":443\"; ma=2592000, h3-29=\":443\"; ma=2592000"
+        },
+        "body": ""
+      },
+      "error": null,
+      "timestamp": "2025-07-30T14:08:49.095Z"
+    },
+    {
+      "testName": "Supabase Integration",
+      "success": false,
+      "data": null,
+      "error": "getaddrinfo ENOTFOUND your-project.supabase.co",
+      "timestamp": "2025-07-30T14:08:50.115Z"
+    },
+    {
+      "testName": "Webhook Event - QR Code Generated",
+      "success": false,
+      "data": {
+        "statusCode": 301,
+        "headers": {
+          "date": "Wed, 30 Jul 2025 14:08:51 GMT",
+          "content-type": "text/html; charset=UTF-8",
+          "content-length": "0",
+          "connection": "keep-alive",
+          "x-sucuri-id": "17006",
+          "x-xss-protection": "1; mode=block",
+          "x-frame-options": "SAMEORIGIN",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "upgrade-insecure-requests;",
+          "expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "pragma": "no-cache",
+          "set-cookie": [
+            "sessions=7p2mnojitj4rcdvqsve5of890ajg2sas; expires=Wed, 30-Jul-2025 16:08:51 GMT; Max-Age=7200; path=/; domain=.bedpage.com; HttpOnly; SameSite=Lax"
+          ],
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "location": "https://www.bedpage.com/404",
+          "access-control-allow-origin": "https://*.yourdomain.com",
+          "access-control-allow-methods": "GET, POST, OPTIONS, DELETE, PUT",
+          "access-control-allow-headers": "Content-Type, Authorization",
+          "content-encoding": "gzip",
+          "server": "Sucuri/Cloudproxy",
+          "alt-svc": "h3=\":443\"; ma=2592000, h3-29=\":443\"; ma=2592000"
+        },
+        "body": ""
+      },
+      "error": null,
+      "timestamp": "2025-07-30T14:08:51.379Z"
+    },
+    {
+      "testName": "Webhook Event - Connection Ready",
+      "success": false,
+      "data": {
+        "statusCode": 301,
+        "headers": {
+          "date": "Wed, 30 Jul 2025 14:08:51 GMT",
+          "content-type": "text/html; charset=UTF-8",
+          "content-length": "0",
+          "connection": "keep-alive",
+          "x-sucuri-id": "17006",
+          "x-xss-protection": "1; mode=block",
+          "x-frame-options": "SAMEORIGIN",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "upgrade-insecure-requests;",
+          "expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "pragma": "no-cache",
+          "set-cookie": [
+            "sessions=i0a0v5e2h9jpg3vcb7gucf1ufgj1tkj1; expires=Wed, 30-Jul-2025 16:08:51 GMT; Max-Age=7200; path=/; domain=.bedpage.com; HttpOnly; SameSite=Lax"
+          ],
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "location": "https://www.bedpage.com/404",
+          "access-control-allow-origin": "https://*.yourdomain.com",
+          "access-control-allow-methods": "GET, POST, OPTIONS, DELETE, PUT",
+          "access-control-allow-headers": "Content-Type, Authorization",
+          "content-encoding": "gzip",
+          "server": "Sucuri/Cloudproxy",
+          "alt-svc": "h3=\":443\"; ma=2592000, h3-29=\":443\"; ma=2592000"
+        },
+        "body": ""
+      },
+      "error": null,
+      "timestamp": "2025-07-30T14:08:51.626Z"
+    },
+    {
+      "testName": "Webhook Event - Message Received",
+      "success": false,
+      "data": {
+        "statusCode": 301,
+        "headers": {
+          "date": "Wed, 30 Jul 2025 14:08:51 GMT",
+          "content-type": "text/html; charset=UTF-8",
+          "content-length": "0",
+          "connection": "keep-alive",
+          "x-sucuri-id": "17006",
+          "x-xss-protection": "1; mode=block",
+          "x-frame-options": "SAMEORIGIN",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "upgrade-insecure-requests;",
+          "expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "pragma": "no-cache",
+          "set-cookie": [
+            "sessions=6ji7i3fduq5ciptcl8btl3t3r5hhqhs6; expires=Wed, 30-Jul-2025 16:08:51 GMT; Max-Age=7200; path=/; domain=.bedpage.com; HttpOnly; SameSite=Lax"
+          ],
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "location": "https://www.bedpage.com/404",
+          "access-control-allow-origin": "https://*.yourdomain.com",
+          "access-control-allow-methods": "GET, POST, OPTIONS, DELETE, PUT",
+          "access-control-allow-headers": "Content-Type, Authorization",
+          "content-encoding": "gzip",
+          "server": "Sucuri/Cloudproxy",
+          "alt-svc": "h3=\":443\"; ma=2592000, h3-29=\":443\"; ma=2592000"
+        },
+        "body": ""
+      },
+      "error": null,
+      "timestamp": "2025-07-30T14:08:51.855Z"
+    },
+    {
+      "testName": "Delete Instance Fallback",
+      "success": false,
+      "data": {
+        "statusCode": 301,
+        "headers": {
+          "date": "Wed, 30 Jul 2025 14:08:53 GMT",
+          "content-type": "text/html; charset=UTF-8",
+          "content-length": "0",
+          "connection": "keep-alive",
+          "x-sucuri-id": "17006",
+          "x-xss-protection": "1; mode=block",
+          "x-frame-options": "SAMEORIGIN",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "upgrade-insecure-requests;",
+          "expires": "Thu, 19 Nov 1981 08:52:00 GMT",
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "pragma": "no-cache",
+          "set-cookie": [
+            "sessions=sdq2p1amih9t62r354j0tg05hrgibeup; expires=Wed, 30-Jul-2025 16:08:53 GMT; Max-Age=7200; path=/; domain=.bedpage.com; HttpOnly; SameSite=Lax"
+          ],
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "location": "https://www.bedpage.com/404",
+          "access-control-allow-origin": "https://*.yourdomain.com",
+          "access-control-allow-methods": "GET, POST, OPTIONS, DELETE, PUT",
+          "access-control-allow-headers": "Content-Type, Authorization",
+          "content-encoding": "gzip",
+          "server": "Sucuri/Cloudproxy",
+          "alt-svc": "h3=\":443\"; ma=2592000, h3-29=\":443\"; ma=2592000"
+        },
+        "body": ""
+      },
+      "error": null,
+      "timestamp": "2025-07-30T14:08:53.259Z"
+    }
+  ],
+  "timestamp": "2025-07-30T14:08:53.260Z"
+}
